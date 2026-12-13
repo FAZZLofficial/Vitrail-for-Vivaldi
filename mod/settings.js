@@ -59,23 +59,54 @@
       ...["window-minimize", "window-maximize", "window-close"].map((c) => el("button", { className: c, type: "button", tabIndex: -1 })));
   }
 
+  const FILES = () => ({ types: [{ description: t("FazzlKit settings"), accept: { "application/json": [".json"] } }] });
+  let notice = ""; // what the last export or import did; survives the panel being rebuilt
+
+  function say(text) {
+    notice = text;
+    for (const line of document.querySelectorAll(".vk-notice")) line.textContent = text;
+  }
+
+  // The Windows file dialogs; closing one is not an error.
+  async function exportSettings() {
+    try {
+      const file = await showSaveFilePicker({ suggestedName: "fazzlkit-settings.json", ...FILES() });
+      const writer = await file.createWritable();
+      await writer.write(JSON.stringify(VK.settings, null, 2));
+      await writer.close();
+      say(t("Saved as {file}", { file: file.name }));
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      console.error("[VK] export", error);
+      say(t("Export failed: {reason}", { reason: error.message }));
+    }
+  }
+
+  async function importSettings() {
+    try {
+      const [handle] = await showOpenFilePicker(FILES());
+      const data = JSON.parse(await (await handle.getFile()).text());
+      // anything else would silently reset everything to the defaults
+      if (!data || typeof data !== "object" || !["buttons", "tabs", "motion", "start"].some((key) => key in data))
+        return say(t("That file holds no FazzlKit settings."));
+      notice = "";
+      VK.replace(data);
+      say(t("Loaded {file}", { file: handle.name }));
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      console.error("[VK] import", error);
+      say(t("Import failed: {reason}", { reason: error.message }));
+    }
+  }
+
   function actions() {
-    const file = el("input", { type: "file", accept: ".json", hidden: true });
-    file.addEventListener("change", async () => {
-      try { VK.replace(JSON.parse(await file.files[0].text())); }
-      catch (error) { console.error("[VK] import", error); }
-      file.value = "";
-    });
     const button = (value, onclick) => el("input", { type: "button", value, onclick });
-    return el("div", { className: "setting-single vk-actions" },
-      button(t("Export"), () => {
-        const url = URL.createObjectURL(new Blob([JSON.stringify(VK.settings, null, 2)], { type: "application/json" }));
-        el("a", { href: url, download: "fazzlkit-settings.json" }).click();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-      }),
-      button(t("Import"), () => file.click()),
-      button(t("Reset"), () => VK.replace(VK.defaults)),
-      file);
+    return el("div", { className: "setting-single" },
+      el("div", { className: "vk-actions" },
+        button(t("Export …"), exportSettings),
+        button(t("Import …"), importSettings),
+        button(t("Reset"), () => { say(""); VK.replace(VK.defaults); })),
+      el("p", { className: "info vk-notice", role: "status" }, notice));
   }
 
   const relevant = {
