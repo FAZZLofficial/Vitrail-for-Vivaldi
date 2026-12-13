@@ -1,4 +1,4 @@
-# FazzlKit for Vivaldi: development notes (1.2.1)
+# FazzlKit for Vivaldi: development notes (1.2.2)
 
 The displayed name is "FazzlKit". Folders, the storage key, the task "VivaldiKit Repatch" and file names are
 still `vivaldikit`. Name and version are at the top of `mod/core.js`.
@@ -82,6 +82,9 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
 - Tab animations use the Web Animations API: a CSS class would be removed by Vivaldi's React on the next render.
 - A ghost tab only if `chrome.tabs.get` fails (otherwise it was moved, hibernated or hidden with a workspace) and
   only 3 s after startup (session restore swaps tab elements).
+- On closing, Vivaldi moves the neighbours into the gap at once and shortens `.resize` (the "+" follows it).
+  `tabs.js` holds both with an animation until the closing copy is gone. The first step often happens before the
+  tab element is removed, so the values come from the `style` attribute as it was before.
 - `location.reload()` does nothing in the Vivaldi window; restart the test instance to reload.
 - Covered windows throttle animations, so the test instance starts without throttling. A screenshot right after
   a mouse move can catch a transition halfway.

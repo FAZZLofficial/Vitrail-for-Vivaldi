@@ -29,7 +29,7 @@
     fade: { off: "none", origin: "center", easing: "ease-in-out", length: 1.6 },
   });
 
-  // per style: where a closing tab goes. It lies on top of the neighbour that is already sliding in.
+  // per style: where a closing tab goes. The neighbours wait for it (see hold), so it leaves a free slot.
   const exits = (vertical) => ({
     spring: { to: vertical ? "translateX(-70%) scale(.6)" : "translateY(95%) scale(.6) rotate(5deg)", origin: "center" },
     grow: { to: vertical ? "scale(1,0)" : "scale(0,.8)", origin: vertical ? "center top" : "left center" },
@@ -50,7 +50,7 @@
       // stays readable for the first half, so the eye can follow it out
       return wrapper.animate(
         [{ opacity: 1, transform: "none" }, { opacity: .8, offset: .45 }, { opacity: 0, transform: style.to }],
-        { duration: time * 1.25, easing: "cubic-bezier(.3,.4,.35,1)", fill: "forwards" });
+        { duration: time, easing: "cubic-bezier(.3,.4,.35,1)", fill: "forwards" });
     }
     wrapper.animate([{ opacity: 0 }, { opacity: 1 }], { duration: time * (name === "fade" ? 1.6 : .9), easing: "ease-out" });
     return wrapper.animate([{ transform: style.off }, { transform: "none" }], { duration: time * style.length, easing: style.easing });
@@ -72,7 +72,64 @@
   }, true);
   for (const type of ["mouseup", "dragend", "drop"]) addEventListener(type, release, true);
 
-  function ghost(node, parent) {
+  // On closing, Vivaldi moves the neighbours and the "+" button into the gap at once, right under
+  // the closing tab. An animation overrides its inline styles, so they stay put until the tab is gone.
+  const MOVED = ".tab-position:not(.vk-ghost), .resize"; // .resize is as long as the tabs, "+" follows it
+  const keys = (node) => node.matches(".resize") ? ["maxWidth", "maxHeight"] : ["--PositionX", "--PositionY", "--Width"];
+  const holding = new WeakMap(); // element -> its running hold
+
+  // Vivaldi has often done its first step before the tab element goes, so keep the style from before
+  const earlier = new WeakMap(); // element -> inline style at the start of the current run of changes
+  const remember = (records) => {
+    const now = performance.now();
+    for (const { target, oldValue } of records) {
+      if (!target.matches(MOVED)) continue;
+      let entry = earlier.get(target);
+      if (!entry || now - entry.at > 50) earlier.set(target, entry = { style: oldValue ?? "" });
+      entry.at = now;
+    }
+  };
+  const styleWatch = new MutationObserver(remember);
+  styleWatch.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["style"], attributeOldValue: true });
+
+  const parsed = document.createElement("i").style;
+  function boxes(parent) {
+    remember(styleWatch.takeRecords());
+    const resize = parent.closest(".resize");
+    return [...parent.querySelectorAll(".tab-position:not(.vk-ghost)"), ...(resize ? [resize] : [])].map((node) => {
+      const entry = earlier.get(node);
+      const old = !holding.has(node) && entry && performance.now() - entry.at < 50;
+      if (old) parsed.cssText = entry.style;
+      const computed = getComputedStyle(node);
+      return [node, Object.fromEntries(keys(node).map((key) => {
+        const value = old && (key.startsWith("--") ? parsed.getPropertyValue(key) : parsed[key]);
+        return [key, value || (key.startsWith("--") ? computed.getPropertyValue(key) : computed[key])];
+      }))];
+    });
+  }
+
+  function hold(node, box, time) {
+    if (!node.isConnected) return;
+    holding.get(node)?.cancel();
+    const still = node.animate([box, box], { duration: time, fill: "forwards" });
+    holding.set(node, still);
+    const release = () => {
+      if (holding.get(node) !== still) return; // done already, or a newer hold took over
+      holding.delete(node);
+      const from = node.getBoundingClientRect();
+      still.cancel();
+      const to = node.getBoundingClientRect();
+      if (["x", "y", "width", "height"].every((key) => Math.abs(from[key] - to[key]) < 1)) return;
+      const size = (rect) => node.matches(".resize") ? { maxWidth: `${rect.width}px`, maxHeight: `${rect.height}px` } : { width: `${rect.width}px` };
+      node.animate(
+        [{ translate: `${from.x - to.x}px ${from.y - to.y}px`, ...size(from) }, { translate: "0px 0px", ...size(to) }],
+        { duration: time * .8, easing: smooth });
+    };
+    still.finished.then(release, () => {});
+    setTimeout(release, time + 300); // hidden windows pause animations
+  }
+
+  function ghost(node, parent, neighbours) {
     const copy = node.cloneNode(true);
     copy.classList.add("vk-ghost");
     copy.setAttribute("aria-hidden", "true");
@@ -86,6 +143,7 @@
     host.append(copy);
     const animation = play(copy, VK.settings.tabs.close, true, isVertical(host));
     if (!animation) return copy.remove();
+    for (const [other, box] of neighbours) hold(other, box, VK.settings.tabs.duration);
     animation.finished.finally(() => copy.remove());
     setTimeout(() => copy.remove(), VK.settings.tabs.duration + 300); // hidden windows pause animations
   }
@@ -111,10 +169,11 @@
       for (const node of tabNodes(record.removedNodes)) {
         const id = tabId(node);
         if (!id || VK.settings.tabs.close === "none" || Date.now() - born < 3000) continue;
-        pending.set(id, [node, record.target]);
+        const gone = [node, record.target, boxes(record.target)]; // measured before Vivaldi moves anything
+        pending.set(id, gone);
         setTimeout(() => pending.delete(id), 500); // still there: hibernated or hidden with a workspace
         chrome.tabs.get(id, () => {
-          if (chrome.runtime.lastError && pending.delete(id)) ghost(node, record.target);
+          if (chrome.runtime.lastError && pending.delete(id)) ghost(...gone);
         });
       }
     }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 (2026-12-13)
+
+- Fixed: closing a tab played inside the neighbouring tab, which had already moved into its place. The tabs to the right and the "+" button now wait until the closing tab is gone, then move up
+
 ## 1.2.1 (2026-12-13)
 
 - Dragging a tab: the hover lift and soft transitions pause, so tabs only follow Vivaldi
