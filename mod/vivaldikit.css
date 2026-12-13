@@ -339,11 +339,11 @@ html[data-vk-menutint="light"] .vk-menu { --colorFg: #1c1c1e; --colorBg: #fff; -
 .vivaldi-settings .settings-navigation .vk-nav { height: 40px; cursor: default; }
 .vivaldi-settings .settings-navigation .vk-nav .button-category { display: flex; align-items: center; height: 28px; }
 .vivaldi-settings.vk-active-view .settings-navigation .vk-nav .button-category { background: var(--colorHighlightBg); color: var(--colorHighlightFg); border-radius: var(--radiusHalf); }
-.vk-nav-icon { display: inline-block; width: 12px; height: 12px; margin: 0 9px 0 3px; border-radius: 50%; background: linear-gradient(135deg, #ff5f57, #febc2e 50%, #28c840); }
+.vk-nav-icon { display: inline-block; width: 16px; height: 16px; margin: 0 7px 0 1px; background: url("icon.png") center / contain no-repeat; }
 
 .vk-panel { box-sizing: border-box; width: 100%; max-width: 700px; margin: 0 auto; padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px; font-size: 13px; line-height: 1.4; }
 .vk-head { display: flex; align-items: center; gap: 12px; }
-.vk-logo { flex: none; width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #ff5f57, #febc2e 48%, #28c840); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35); }
+.vk-logo { flex: none; width: 44px; height: 44px; background: url("icon.png") center / contain no-repeat; }
 .vk-title { flex: 1; display: flex; flex-direction: column; }
 .vk-title strong { font-size: 19px; }
 .vk-title small { opacity: .6; }

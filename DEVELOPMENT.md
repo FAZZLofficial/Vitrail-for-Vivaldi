@@ -21,6 +21,8 @@ State: 2026-12-13, tested with Vivaldi 8.3.4191.57 (Windows 11) in a separate te
 | `mod/main.js` | runs in `main.html`, hands Vivaldi's menus to `menu.js` |
 | `mod/settings.js` | the "FazzlKit" page in Vivaldi's settings, overlay (Ctrl+Alt+Shift+V) |
 | `mod/vivaldikit.css` | everything visible: window buttons, tabs, address field, popups, panels |
+| `mod/icon.png` | the FazzlKit icon on the settings page |
+| `docs/` | banner and screenshots of the READMEs (demo profile, no third-party logos) |
 | `scripts/install.ps1` / `uninstall.ps1` | hook into `window.html` or remove the hook |
 | `scripts/test-instance.ps1` | separate Vivaldi with a test profile and debug port 9333 |
 | `scripts/cdp.mjs` | test helper: `list`, `eval file.js`, `shot image.png`, `click x,y`, `move x,y`, `log` |
@@ -54,7 +56,7 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
 1. Raise the version in `mod/core.js` and in the header of `mod/vivaldikit.css`, extend `CHANGELOG.md` and `README.md`.
 2. Commit, set the tag `vX.Y.Z`, push `main` and the tag.
 3. Build the package and attach it to the GitHub release:
-   `git archive --format=zip --prefix=FazzlKit-X.Y.Z/ -o FazzlKit-X.Y.Z.zip vX.Y.Z mod scripts/install.ps1 scripts/uninstall.ps1 install.cmd uninstall.cmd README.md CHANGELOG.md docs`
+   `git archive --format=zip --prefix=FazzlKit-X.Y.Z/ -o FazzlKit-X.Y.Z.zip vX.Y.Z mod scripts/install.ps1 scripts/uninstall.ps1 install.cmd uninstall.cmd README.md README.de.md CHANGELOG.md DEVELOPMENT.md docs`
 
 ## 4. Dependencies on Vivaldi (what an update can break)
 

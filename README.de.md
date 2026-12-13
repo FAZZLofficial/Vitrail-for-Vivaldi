@@ -1,28 +1,62 @@
-# FazzlKit for Vivaldi
+<p align="center">
+  <img src="docs/banner.png" alt="FazzlKit" width="640">
+</p>
 
-Ein Mod, der die Oberfläche des Vivaldi-Browsers moderner und lebendiger macht: Glas, weiche Animationen,
-Fensterknöpfe im macOS-Stil und eine aufgeräumte Startseite.
+<p align="center">
+  <b>Glas, Bewegung und Fensterknöpfe im macOS-Stil für den Vivaldi-Browser.</b>
+</p>
 
-von FAZZL · Version 1.2.0 · Windows · [English](README.md) | **Deutsch**
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.2.0-8b5cf6" alt="Version 1.2.0">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2f6bff" alt="Windows">
+  <img src="https://img.shields.io/badge/Vivaldi-8.3-ef3939" alt="Vivaldi 8.3">
+  <img src="https://img.shields.io/badge/language-EN%20%7C%20DE-14b8a6" alt="Englisch und Deutsch">
+</p>
 
-![Startseite](docs/start-page.png)
+<p align="center">
+  <a href="README.md">English</a> · <b>Deutsch</b>
+</p>
+
+![Startseite mit dem Fazzl-Theme](docs/start-page.png)
+
+## Einblicke
+
+### Fensterknöpfe
+macOS-Farben, Grau, eigene Farbe oder Glas. Größe, Abstand und Seite sind einstellbar.
+
+<p align="center"><img src="docs/window-buttons.png" alt="Die Stile der Fensterknöpfe" width="600"></p>
+
+### Überall Glas
+
+| Kontextmenü | Seitenpaneel | Downloads |
+|:---:|:---:|:---:|
+| <img src="docs/glass-menu.png" alt="Glas-Kontextmenü" width="300"> | <img src="docs/side-panel.png" alt="Glas-Seitenpaneel" width="300"> | <img src="docs/downloads.png" alt="Download-Karte" width="300"> |
+
+### Eine Einstellungsseite für alles
+Ein neuer Eintrag **FazzlKit** in Vivaldis Einstellungen, mit einem Reiter je Bereich und Live-Vorschau der Tab-Animationen.
+
+| Fensterknöpfe | Tabs |
+|:---:|:---:|
+| <img src="docs/settings.png" alt="Einstellungen: Fensterknöpfe" width="440"> | <img src="docs/settings-tabs.png" alt="Einstellungen: Tabs" width="440"> |
 
 ## Funktionen
 
-- **Fensterknöpfe:** macOS-Farben, Grau, eigene Farbe oder Glas; Größe, Abstand und Seite wählbar
-- **Glas-Kontextmenü:** im Browser, auf Webseiten und in Textfeldern, in Theme-Farben oder als neutrales Klarglas
-- **Animationen:** Tabs öffnen und schließen (mit Vorschau), Ladeanzeige, neue Seiten, Menüs, Suchvorschläge
-- **Startseite:** Logo, Uhr, Datum und Begrüßung, alles mittig, ruhiger Modus, neue Verknüpfung per Rechtsklick
-- **Downloads:** Knopf neben der Adressleiste mit Karte, Fortschrittsring und Haken
-- **Sprachen:** Englisch (Standard) und Deutsch
-- **Fazzl-Theme:** dunkelblaues Theme mit eigenem Hintergrund, wird mit dem Mod installiert
-- **Details:** Glas-Seitenpaneele, saubere runde Seitenecken, schlanker Fokusrand
+| | |
+|---|---|
+| **Fensterknöpfe** | macOS, Grau, eigene Farbe oder Glas; Größe, Abstand, Seite; grau, wenn das Fenster inaktiv ist |
+| **Kontextmenü** | Glas, im Browser, auf Webseiten und in Textfeldern; Theme-Farben oder neutrales Klarglas |
+| **Animationen** | Tabs öffnen und schließen, Ladeanzeige, neue Seiten, Menüs, Suchvorschläge, Seitenpaneel |
+| **Startseite** | Logo, Uhr, Datum und Begrüßung, alles mittig, ruhiger Modus, neue Verknüpfung per Rechtsklick |
+| **Downloads** | Knopf neben der Adressleiste mit Karte, Fortschrittsring und Haken |
+| **Fazzl-Theme** | dunkelblaues Theme mit eigenem Hintergrund, wird mit dem Mod installiert |
+| **Sicherung** | Einstellungen als Datei exportieren und importieren, in jedem Ordner |
+| **Sprachen** | Englisch (Standard) und Deutsch |
 
 ## Installieren
 
 1. Unter **Releases** die Datei `FazzlKit-<Version>.zip` herunterladen und entpacken.
 2. `install.cmd` doppelklicken.
-3. Die Frage **Fazzl-Theme aktivieren?** beantworten (Enter = ja, `n` = nur zu den Themes hinzufügen).
+3. **Fazzl-Theme aktivieren?** beantworten (Enter = ja, `n` = nur zu den Themes hinzufügen).
 4. Vivaldi neu starten.
 
 Eine geplante Aufgabe (`VivaldiKit Repatch`) hängt den Mod nach Vivaldi-Updates wieder ein.
@@ -30,11 +64,13 @@ Zum Aktualisieren die neue Version entpacken und `install.cmd` erneut ausführen
 
 ## Bedienen
 
-- Einstellungen: Vivaldi-Einstellungen → **FazzlKit**
-- Sprache auf Deutsch: erster Eintrag auf der Seite (**Language / Sprache**)
-- Alles aus und wieder an: `Strg+Alt+Umschalt+K`
-- Einstellungen als Overlay: `Strg+Alt+Umschalt+V`
-- Entfernen: `uninstall.cmd`
+| | |
+|---|---|
+| Einstellungen | Vivaldi-Einstellungen → **FazzlKit** |
+| Sprache | oben rechts auf der Seite |
+| Alles aus und wieder an | `Strg+Alt+Umschalt+K` |
+| Einstellungen als Overlay | `Strg+Alt+Umschalt+V` |
+| Entfernen | `uninstall.cmd` |
 
 Beim Aktivieren des Themes wird Vivaldis Hell/Dunkel-Zeitplan für Themes ausgeschaltet; ändern kannst du das
 jederzeit unter Einstellungen → Themes. Beim Entfernen des Mods bleibt das Theme in deiner Liste.
@@ -44,7 +80,9 @@ jederzeit unter Einstellungen → Themes. Beim Entfernen des Mods bleibt das The
 - Getestet mit Vivaldi 8.3.4191.57 unter Windows 11. Ein größeres Vivaldi-Update kann einzelne Funktionen brechen.
 - Der Mod ändert zwei Dateien im Programmordner (`window.html`, `main.html`); die Originale liegen als
   `*.vk-orig` daneben.
+- Intern heißen Ordner, Dateien und die Aufgabe noch `vivaldikit`.
+- Die Bilder zeigen ein Demo-Profil mit erfundenen Verknüpfungen und Dateien.
 - Inoffizielles privates Projekt, nicht mit Vivaldi Technologies verbunden. „Vivaldi“ und das Logo sind Marken
   des Inhabers.
 
-Aufbau und Entwicklung: [DEVELOPMENT.md](DEVELOPMENT.md) · Änderungen: [CHANGELOG.md](CHANGELOG.md)
+[Aufbau und Entwicklung](DEVELOPMENT.md) · [Änderungen](CHANGELOG.md)
