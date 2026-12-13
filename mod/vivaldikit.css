@@ -1,0 +1,346 @@
+/* Glazzl 1.0.0 by FAZZL. Everything hangs on data-vk-* attributes of <html>; without them nothing changes.
+   Colours come from Vivaldi's theme variables. #browser#browser outranks Vivaldi's own rules. */
+
+/* ---------------- window buttons */
+
+html[data-vk-on] {
+  --vk-gap: 9px;
+  --vk-w: calc(var(--vk-size) + var(--vk-gap));
+  --vk-pad: 8px;
+  --vk-group: calc(var(--vk-w) * 3 + var(--vk-pad) * 2);
+}
+html[data-vk-spacing="tight"] { --vk-gap: 8px; }
+html[data-vk-spacing="normal"] { --vk-gap: 16px; }
+
+html:not([data-vk-style="windows"])[data-vk-on] :is(#browser#browser .window-buttongroup, .vk-preview) {
+  padding: 0 var(--vk-pad);
+}
+html:not([data-vk-style="windows"])[data-vk-on] :is(#browser#browser .window-buttongroup button, .vk-preview button) {
+  width: var(--vk-w);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  position: relative;
+  display: block;
+  background: transparent !important;
+  filter: none;
+}
+html:not([data-vk-style="windows"])[data-vk-on] :is(#browser#browser .window-buttongroup button, .vk-preview button) svg { visibility: hidden; }
+
+html:not([data-vk-style="windows"])[data-vk-on] :is(#browser#browser .window-buttongroup button, .vk-preview button)::before,
+html:not([data-vk-style="windows"])[data-vk-on] :is(#browser#browser .window-buttongroup button, .vk-preview button)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--vk-size);
+  height: var(--vk-size);
+  border-radius: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+html:not([data-vk-style="windows"])[data-vk-on] :is(#browser#browser .window-buttongroup button, .vk-preview button)::before {
+  background-color: var(--vk-rest);
+  box-shadow: inset 0 0 0 .5px rgb(0 0 0 / .22);
+}
+html:not([data-vk-style="windows"])[data-vk-on] :is(#browser#browser .window-buttongroup button, .vk-preview button)::after {
+  border-radius: 0;
+  background: var(--vk-glyph);
+  -webkit-mask: var(--vk-mask) center / 62% 62% no-repeat;
+  mask: var(--vk-mask) center / 62% 62% no-repeat;
+  opacity: 0;
+}
+.window-minimize { --vk-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 5h8' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.window-maximize { --vk-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 5h8M5 1v8' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.window-close { --vk-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 2l6 6M8 2L2 8' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+
+/* glass: frosted, a sheen from the top left and a thin bright edge */
+html:is([data-vk-style="glass"], [data-vk-style="glass-mac"]) :is(#browser#browser .window-buttongroup button, .vk-preview button)::before {
+  background-image: linear-gradient(155deg, rgb(255 255 255 / .42), rgb(255 255 255 / .08) 45%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / .14));
+  -webkit-backdrop-filter: blur(9px) saturate(1.8);
+  backdrop-filter: blur(9px) saturate(1.8);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28), inset 0 1px 1px rgb(255 255 255 / .45), 0 1px 5px rgb(0 0 0 / .3);
+}
+/* optional, like macOS: an unfocused window has colourless buttons */
+html[data-vk-dim][data-vk-on] #browser#browser.isblurred .window-buttongroup:not(:hover) button::before { background-color: color-mix(in srgb, var(--colorFg) 20%, var(--colorBg)); }
+
+html:not([data-vk-style="windows"])[data-vk-on] :is(#browser#browser .window-buttongroup, .vk-preview):hover button::before { background-color: var(--vk-hover); }
+html:not([data-vk-style="windows"])[data-vk-on] :is(#browser#browser .window-buttongroup, .vk-preview):hover button::after { background: var(--vk-glyph-hover); }
+html[data-vk-icons="hover"]:not([data-vk-style="windows"]) :is(#browser#browser .window-buttongroup, .vk-preview):hover button::after,
+html[data-vk-icons="always"]:not([data-vk-style="windows"]) :is(#browser#browser .window-buttongroup button, .vk-preview button)::after { opacity: 1; }
+
+html[data-vk-btnanim]:not([data-vk-style="windows"]) :is(#browser#browser .window-buttongroup button, .vk-preview button)::before { transition: background-color .18s ease, scale .16s cubic-bezier(.3,1.6,.5,1); }
+html[data-vk-btnanim]:not([data-vk-style="windows"]) :is(#browser#browser .window-buttongroup button, .vk-preview button)::after { transition: opacity .16s ease, scale .16s cubic-bezier(.3,1.6,.5,1); }
+html[data-vk-btnanim]:not([data-vk-style="windows"]) :is(#browser#browser .window-buttongroup button, .vk-preview button):hover::before,
+html[data-vk-btnanim]:not([data-vk-style="windows"]) :is(#browser#browser .window-buttongroup button, .vk-preview button):hover::after { scale: 1.16; }
+html[data-vk-btnanim]:not([data-vk-style="windows"]) :is(#browser#browser .window-buttongroup button, .vk-preview button):active::before,
+html[data-vk-btnanim]:not([data-vk-style="windows"]) :is(#browser#browser .window-buttongroup button, .vk-preview button):active::after { scale: .86; }
+
+html[data-vk-on]:not([data-vk-style="windows"]) #browser#browser.win #tabs-container:has(> .window-buttongroup) { padding-right: var(--vk-group); }
+html[data-vk-on]:not([data-vk-style="windows"]) #browser#browser.win.address-top .toolbar:has(.window-buttongroup.on-mainbar) { padding-right: var(--vk-group); }
+
+html[data-vk-side="left"] #browser#browser.win .window-buttongroup { left: 0; right: auto; transform-origin: top left; }
+html[data-vk-side="left"] #browser#browser.win .window-buttongroup .window-close { order: -1; }
+html[data-vk-side="left"] #browser#browser.win #tabs-container:has(> .window-buttongroup) { padding-left: var(--vk-group, 140px); padding-right: 0; }
+html[data-vk-side="left"] #browser#browser.win.address-top .toolbar:has(.window-buttongroup.on-mainbar) { padding-left: var(--vk-group, 140px); padding-right: 0; }
+html[data-vk-side="left"] #browser#browser.win #titlebar:has(.window-buttongroup) { padding-left: var(--vk-group, 140px); }
+html[data-vk-side="left"][data-vk-style="windows"] { --vk-group: 140px; }
+
+/* ---------------- tabs */
+
+html[data-vk-glide]:not(.vk-dragging) .tab-strip .tab-position { transition: transform var(--vk-dur) cubic-bezier(.25,.8,.3,1), width var(--vk-dur) cubic-bezier(.25,.8,.3,1), height var(--vk-dur) cubic-bezier(.25,.8,.3,1); }
+.tab-strip .tab-position.vk-ghost { pointer-events: none; transition: none !important; z-index: 0 !important; }
+
+html[data-vk-pills] #browser#browser .tab-position .tab { border-radius: 10px; }
+/* Vivaldi outlines dark icons on the light active tab with four hard white shadows; show the icon as it is */
+html[data-vk-on] #browser#browser .tab-position .favicon { filter: none; }
+html[data-vk-pills][data-vk-anim] #browser#browser .tab-position .tab { transition: background-color .22s ease, box-shadow .22s ease, translate .18s ease; }
+html[data-vk-pills] #browser#browser .tab-position .tab.active { box-shadow: 0 2px 10px rgb(0 0 0 / .28); }
+html[data-vk-lift][data-vk-anim] #browser#browser .tab-position:hover .tab { translate: 0 -1px; box-shadow: 0 4px 12px rgb(0 0 0 / .3); }
+
+/* ---------------- toolbar buttons, address field */
+
+html[data-vk-hover][data-vk-anim] #browser#browser :is(.button-toolbar > button, .ToolbarButton-Button, button.vivaldi) { transition: background-color .18s ease, scale .14s ease, opacity .18s ease; }
+html[data-vk-hover][data-vk-anim] #browser#browser :is(.button-toolbar > button, .ToolbarButton-Button, button.vivaldi):active:not(:disabled) { scale: .9; }
+html[data-vk-hover] #browser#browser .button-toolbar > button { border-radius: 9px; }
+html[data-vk-hover][data-vk-anim] #browser#browser :is(.button-startpage, .SpeedDial-Add-Button, .SpeedDialView-Settings-Button, input[type="button"]) { transition: background-color .18s ease, scale .14s ease, opacity .18s ease; }
+html[data-vk-hover][data-vk-anim] #browser#browser :is(.button-startpage, .SpeedDial-Add-Button, .SpeedDialView-Settings-Button, input[type="button"]):active:not(:disabled) { scale: .94; }
+html[data-vk-hover][data-vk-anim] #browser#browser input[type="checkbox"]:active { scale: .85; }
+
+html[data-vk-address] #browser#browser .UrlBar-AddressField { border-radius: 10px; }
+html[data-vk-address][data-vk-anim] #browser#browser .UrlBar-AddressField { transition: box-shadow .22s ease; }
+html[data-vk-address] #browser#browser .SearchField { border-radius: 10px; }
+html[data-vk-address][data-vk-anim] #browser#browser .SearchField { transition: box-shadow .22s ease, translate .22s ease; }
+/* one hairline and a soft halo instead of Vivaldi's thick ring */
+html[data-vk-address] #browser#browser :is(.UrlBar-AddressField, .SearchField):focus-within { outline: 1px solid color-mix(in srgb, var(--colorHighlightBg) 75%, transparent); outline-offset: -1px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--colorHighlightBg) 18%, transparent); }
+
+/* ---------------- page corners */
+
+/* Vivaldi's corner mask starts 1px inside, which leaves a light seam at 125 % or 150 % scaling.
+   Same curve, but the corner pieces start at the very edge and the side strips overlap them. */
+html[data-vk-on] #browser#browser.unified-ui #webpage-stack:not(:has(.tiled.visible))::after {
+  --vk-l: calc(var(--edgeLeft, 1) * var(--radius));
+  --vk-r: calc(var(--edgeRight, 1) * var(--radius));
+  -webkit-mask:
+    radial-gradient(circle farthest-side at 100% 100%, #0000 calc(100% - 1.5px), #000 calc(100% - .5px)) left top / var(--vk-l) var(--vk-l) no-repeat,
+    radial-gradient(circle farthest-side at 0 100%, #0000 calc(100% - 1.5px), #000 calc(100% - .5px)) right top / var(--vk-r) var(--vk-r) no-repeat,
+    radial-gradient(circle farthest-side at 100% 0, #0000 calc(100% - 1.5px), #000 calc(100% - .5px)) left bottom / var(--vk-l) var(--vk-l) no-repeat,
+    radial-gradient(circle farthest-side at 0 0, #0000 calc(100% - 1.5px), #000 calc(100% - .5px)) right bottom / var(--vk-r) var(--vk-r) no-repeat,
+    linear-gradient(to bottom, #000 1.34px, #0000 0 calc(100% - 1.34px), #000 0),
+    linear-gradient(to right, #000 calc(var(--edgeLeft, 1) * 1.34px), #0000 0 calc(100% - calc(var(--edgeRight, 1) * 1.34px)), #000 0);
+  mask:
+    radial-gradient(circle farthest-side at 100% 100%, #0000 calc(100% - 1.5px), #000 calc(100% - .5px)) left top / var(--vk-l) var(--vk-l) no-repeat,
+    radial-gradient(circle farthest-side at 0 100%, #0000 calc(100% - 1.5px), #000 calc(100% - .5px)) right top / var(--vk-r) var(--vk-r) no-repeat,
+    radial-gradient(circle farthest-side at 100% 0, #0000 calc(100% - 1.5px), #000 calc(100% - .5px)) left bottom / var(--vk-l) var(--vk-l) no-repeat,
+    radial-gradient(circle farthest-side at 0 0, #0000 calc(100% - 1.5px), #000 calc(100% - .5px)) right bottom / var(--vk-r) var(--vk-r) no-repeat,
+    linear-gradient(to bottom, #000 1.34px, #0000 0 calc(100% - 1.34px), #000 0),
+    linear-gradient(to right, #000 calc(var(--edgeLeft, 1) * 1.34px), #0000 0 calc(100% - calc(var(--edgeRight, 1) * 1.34px)), #000 0);
+}
+
+/* maximized: Vivaldi removes margin and rounding on the screen edge; keep both */
+html[data-vk-on] #browser#browser.maximized.win:not(.is-settingspage, .first-start, .inner, .tabs-left) #panels-container:not(.left.expanded, .left.icons) + #webview-container #webpage-stack { --edgeLeft: 1; margin-left: 6px; }
+html[data-vk-on] #browser#browser.maximized.win:not(.is-settingspage, .first-start, .inner, .tabs-right) #panels-container:not(.right.expanded, .right.icons) + #webview-container #webpage-stack { --edgeRight: 1; margin-right: 6px; }
+
+/* ---------------- glass side panels */
+
+html[data-vk-panelglass] #browser#browser #panels-container .panel-group .panel {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--colorFg) 11%, transparent), transparent 30%, color-mix(in srgb, var(--colorHighlightBg) 9%, transparent)), color-mix(in srgb, var(--colorBg) 42%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(1.7);
+  backdrop-filter: blur(28px) saturate(1.7);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorFg) 13%, transparent), inset 0 1px 0 rgb(255 255 255 / .1), 0 8px 28px rgb(0 0 0 / .22);
+}
+html[data-vk-panelglass] #browser#browser #panels-container .panel-group .panel :is(header, .toolbar, .tree-row-wrapper, .vivaldi-tree, .downloads-list) { background-color: transparent; }
+
+/* ---------------- download button and card */
+
+.vk-downloads { position: relative; flex: none; }
+.vk-downloads > button { position: relative; width: 34px; padding: 0; display: grid; place-items: center; }
+.vk-downloads svg, .vk-dl-tool svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vk-dl-ring { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 26px; height: 26px; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: conic-gradient(var(--colorHighlightBg) var(--vk-done, 0%), color-mix(in srgb, var(--colorFg) 16%, transparent) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
+.vk-downloads.vk-busy .vk-dl-ring { opacity: 1; }
+.vk-downloads.vk-busy svg { color: var(--colorHighlightBg); }
+.vk-dl-check { position: absolute; left: calc(50% + 3px); top: calc(50% - 13px); width: 12px; height: 12px; border-radius: 50%; display: grid; place-items: center; background: #28c840; color: #fff; box-shadow: 0 0 0 1.5px var(--colorBg); opacity: 0; scale: .3; pointer-events: none; }
+.vk-downloads .vk-dl-check svg { width: 9px; height: 9px; stroke-width: 3.6; }
+.vk-downloads.vk-done .vk-dl-check { opacity: 1; scale: 1; }
+html[data-vk-anim] .vk-dl-check { transition: opacity .2s ease, scale .3s cubic-bezier(.3,1.8,.5,1); }
+
+/* the closing copy of the suggestion list must not replay its opening animation */
+.vk-closing, .vk-closing * { animation: none !important; transition: none !important; pointer-events: none !important; scrollbar-width: none !important; }
+.vk-closing *::-webkit-scrollbar { display: none !important; }
+
+.vk-menu.vk-dl-pop { width: 340px; min-width: 340px; padding: 8px; z-index: 2147483000; -webkit-app-region: no-drag; transform-origin: top right; }
+.vk-dl-head { padding: 4px 8px 8px; font-weight: 600; }
+.vk-dl-list { max-height: min(420px, 60vh); overflow-y: auto; }
+.vk-dl-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 9px; }
+.vk-dl-row:hover { background: color-mix(in srgb, var(--colorFg) 9%, transparent); }
+.vk-dl-icon { flex: 0 0 28px; height: 28px; background: center / contain no-repeat; }
+.vk-dl-text { flex: 1; min-width: 0; }
+.vk-dl-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vk-dl-info { font-size: 11.5px; opacity: .6; }
+.vk-dl-bar { height: 3px; margin-top: 5px; border-radius: 3px; background: color-mix(in srgb, var(--colorFg) 14%, transparent); overflow: hidden; display: none; }
+.vk-dl-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--colorHighlightBg), #c86bff); transition: width .45s linear; }
+.vk-running .vk-dl-bar { display: block; }
+.vk-gone .vk-dl-name { opacity: .5; text-decoration: line-through; }
+.vk-dl-tools { display: flex; gap: 2px; }
+.vk-dl-tool, .vk-dl-all { border: 0; background: transparent; color: inherit; border-radius: 8px; font: inherit; }
+.vk-dl-tool { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; opacity: .7; }
+.vk-dl-tool:hover, .vk-dl-all:hover { opacity: 1; background: color-mix(in srgb, var(--colorFg) 13%, transparent); }
+.vk-dl-all { width: 100%; margin-top: 6px; padding: 7px; border-top: 1px solid color-mix(in srgb, var(--colorFg) 11%, transparent); }
+.vk-dl-empty { padding: 14px 8px; opacity: .6; text-align: center; }
+html[data-vk-anim] .vk-menu.vk-dl-pop.vk-dl-out { opacity: 0; scale: .95; translate: 0 -8px; transition: opacity .16s ease, scale .16s ease, translate .16s ease; }
+
+/* ---------------- start page */
+
+.vk-start { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 26px; color: var(--colorFg); user-select: none; pointer-events: none; }
+.vk-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font: 600 30px/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.01em; }
+.vk-brand svg { width: 34px; height: 34px; fill: currentColor; }
+.vk-clock { font: 200 76px/1.05 "Segoe UI Variable Display", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.vk-date { font-size: 15px; opacity: .72; }
+.vk-greet { font-size: 19px; font-weight: 500; margin-top: 8px; }
+
+html[data-vk-start-center] #browser#browser .startpage .SpeedDialView { grid-template-rows: none; grid-auto-rows: max-content; align-content: safe center; height: auto; min-height: 100%; padding-block: 24px; }
+html[data-vk-start-center] #browser#browser .startpage :is(.SpeedDials-Wrapper, .SpeedDials) { height: auto; min-height: 0; }
+html[data-vk-start-center] #browser#browser .startpage .SpeedDial-Add-Buttons { margin-top: 28px; }
+
+/* calm: the add buttons are gone for good once there are tiles; right click a tile to add one */
+html[data-vk-start-calm] #browser#browser .startpage .SpeedDialView:has(.SpeedDial) .SpeedDial-Add-Buttons { display: none; }
+html[data-vk-start-calm] #browser#browser .startpage .SpeedDialView-Settings-Button { opacity: 0; }
+html[data-vk-start-calm][data-vk-anim] #browser#browser .startpage .SpeedDialView-Settings-Button { transition: opacity .25s ease; }
+html[data-vk-start-calm] #browser#browser .startpage :is(.SpeedDialView-Settings-Button:hover, .sdwrapper:hover > .SpeedDialView-Settings-Button) { opacity: 1; }
+
+html[data-vk-address] #browser#browser .startpage .SpeedDialView-SearchField { border-radius: 999px; }
+html[data-vk-hover][data-vk-anim] #browser#browser .startpage .SpeedDialView-SearchField:is(:hover, :focus-within) { translate: 0 -2px; }
+
+html[data-vk-hover][data-vk-anim] #browser#browser .startpage .SpeedDial { transition: translate .2s cubic-bezier(.3,1.5,.5,1), scale .14s ease; }
+html[data-vk-hover][data-vk-anim] #browser#browser .startpage .SpeedDial:hover { translate: 0 -5px; }
+html[data-vk-hover][data-vk-anim] #browser#browser .startpage .SpeedDial:active { scale: .95; }
+
+/* Entrance. Only header and search field move; the rest fades, so that no background jumps. */
+@keyframes vk-rise { from { opacity: 0; translate: 0 14px; } }
+html[data-vk-anim] #browser#browser .startpage :is(.vk-start, .SpeedDialView-Head) { animation: vk-rise .42s cubic-bezier(.16,1,.3,1) backwards; }
+html[data-vk-anim] #browser#browser .startpage .SpeedDialView-Head { animation-delay: .05s; }
+html[data-vk-anim] #browser#browser .startpage .SpeedDials-Wrapper { animation: vk-fade .45s ease .1s backwards; }
+
+/* ---------------- popups, menus, panels */
+
+@keyframes vk-pop { from { opacity: 0; scale: .96; translate: 0 -6px; } }
+@keyframes vk-fade { from { opacity: 0; } }
+@keyframes vk-slide-left { from { opacity: 0; translate: -18px 0; } }
+@keyframes vk-slide-right { from { opacity: 0; translate: 18px 0; } }
+
+html[data-vk-menus][data-vk-anim] #browser#browser :is(.button-popup, .OmniDropdown, .quick-command-container, .calendar-popup) { animation: vk-pop .18s cubic-bezier(.2,.9,.3,1.2); }
+html[data-vk-menus][data-vk-anim] #browser#browser .modal-wrapper { animation: vk-fade .18s ease; }
+html[data-vk-panels][data-vk-anim] #browser#browser #panels-container.left .panel-group { animation: vk-slide-left .22s cubic-bezier(.2,.8,.3,1); }
+html[data-vk-panels][data-vk-anim] #browser#browser #panels-container.right .panel-group { animation: vk-slide-right .22s cubic-bezier(.2,.8,.3,1); }
+
+/* ---------------- loading */
+
+@property --vk-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes vk-turn { to { --vk-turn: 360deg; } }
+@keyframes vk-sweep { from { translate: -100% 0; } to { translate: 360% 0; } }
+
+html[data-vk-loading] #browser#browser .tab-wrapper[data-vk-loading] .favicon { position: relative; }
+html[data-vk-loading] #browser#browser .tab-wrapper[data-vk-loading] .favicon > * { scale: .7; }
+html[data-vk-loading] #browser#browser .tab-wrapper[data-vk-loading] .favicon::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: conic-gradient(from var(--vk-turn), transparent 10%, var(--colorHighlightBg) 60%, #c86bff 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  animation: vk-turn .8s linear infinite;
+}
+html[data-vk-loading] #browser#browser :is(.tab-wrapper[data-vk-loading] .tab, .UrlBar-AddressField:has(.pageload.progressing))::before {
+  content: "";
+  position: absolute;
+  inset: auto 8px 0 8px;
+  height: 2px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(90deg, transparent, var(--colorHighlightBg), #c86bff, transparent) no-repeat 0 0 / 28% 100%;
+  filter: drop-shadow(0 0 5px var(--colorHighlightBg));
+  animation: vk-run 1.15s cubic-bezier(.45,0,.55,1) infinite;
+}
+@keyframes vk-run { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+html[data-vk-loading] #browser#browser .page-progress-indicator { height: 3px; }
+html[data-vk-loading] #browser#browser progress:is(.page-progress-indicator, .pageload-indicator)::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--colorHighlightBg), #c86bff);
+  border-radius: 3px;
+}
+
+/* ---------------- glass context menu */
+
+.vk-menu-layer { position: fixed; inset: 0; z-index: 2147483000; -webkit-app-region: no-drag; }
+.vk-menu {
+  position: fixed;
+  min-width: 230px;
+  max-width: 380px;
+  max-height: calc(100vh - 12px);
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 14px;
+  color: var(--colorFg);
+  font-size: 13px;
+  background: color-mix(in srgb, var(--colorBg) 80%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(1.7);
+  backdrop-filter: blur(26px) saturate(1.7);
+  border: 1px solid color-mix(in srgb, var(--colorFg) 14%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), 0 18px 50px rgb(0 0 0 / .45), 0 2px 8px rgb(0 0 0 / .25);
+}
+.vk-menu:focus { outline: none; }
+.vk-item { display: flex; align-items: center; gap: 9px; min-height: 28px; padding: 0 9px 0 6px; border-radius: 8px; white-space: nowrap; }
+.vk-item .vk-name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.vk-item .vk-key { opacity: .5; font-size: 11.5px; margin-left: 18px; }
+.vk-item .vk-arrow { opacity: .6; font-size: 17px; line-height: 1; }
+.vk-icon { flex: 0 0 16px; height: 16px; display: grid; place-items: center; background: center / contain no-repeat; }
+.vk-checked > .vk-icon::before { content: "✓"; font-weight: 700; }
+.vk-item:is(.vk-hot, .vk-open):not(.vk-off) { background: var(--colorHighlightBg); color: var(--colorHighlightFg); }
+.vk-item:is(.vk-hot, .vk-open):not(.vk-off) .vk-key { opacity: .8; }
+.vk-off { opacity: .38; }
+.vk-sep { height: 1px; margin: 5px 10px; background: color-mix(in srgb, var(--colorFg) 13%, transparent); }
+
+@keyframes vk-menu-in { from { opacity: 0; scale: .88; translate: 0 -6px; } }
+@keyframes vk-row-in { from { opacity: 0; translate: -6px 0; } }
+html[data-vk-anim] .vk-menu { animation: vk-menu-in .22s cubic-bezier(.2,.9,.25,1.25); }
+html[data-vk-anim] .vk-menu > .vk-item { animation: vk-row-in .2s ease backwards; transition: background-color .1s ease; }
+html[data-vk-anim] .vk-menu > .vk-item:nth-child(n+3) { animation-delay: .025s; }
+html[data-vk-anim] .vk-menu > .vk-item:nth-child(n+6) { animation-delay: .05s; }
+html[data-vk-anim] .vk-menu > .vk-item:nth-child(n+10) { animation-delay: .075s; }
+html[data-vk-anim] .vk-menu-layer.vk-leaving .vk-menu { opacity: 0; scale: .95; transition: opacity .1s ease, scale .1s ease; }
+
+/* ---------------- settings page */
+
+.vivaldi-settings .settings-content.vk-active > :not(.vk-panel) { display: none !important; }
+.vivaldi-settings.vk-active-view .settings-navigation .tree-item:not(.vk-nav) .tree-row-selected,
+.vivaldi-settings.vk-active-view .settings-navigation .tree-item:not(.vk-nav) .category-selected { background: transparent; color: inherit; }
+.vivaldi-settings .settings-navigation .vk-nav { height: 40px; cursor: default; }
+.vivaldi-settings .settings-navigation .vk-nav .button-category { display: flex; align-items: center; height: 28px; }
+.vivaldi-settings.vk-active-view .settings-navigation .vk-nav .button-category { background: var(--colorHighlightBg); color: var(--colorHighlightFg); border-radius: var(--radiusHalf); }
+.vk-nav-icon { display: inline-block; width: 12px; height: 12px; margin: 0 9px 0 3px; border-radius: 50%; background: linear-gradient(135deg, #ff5f57, #febc2e 50%, #28c840); }
+
+.vk-panel .vk-row label { display: flex; align-items: center; gap: 12px; }
+.vivaldi-settings .vk-panel .vk-row label > span, .vk-overlay .vk-panel .vk-row label > span { flex: none; width: 110px; white-space: nowrap; }
+.vk-panel .vk-row select, .vk-panel .vk-row input[type="range"] { flex: 0 1 260px; }
+.vk-panel .vk-row select { min-width: 190px; }
+.vk-panel .vk-row output { min-width: 56px; opacity: .7; }
+.vk-panel .vk-row input[type="color"] { width: 48px; height: 28px; padding: 2px; }
+.vk-panel .vk-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.vk-preview { display: inline-flex; align-items: stretch; height: 46px; padding: 0 var(--vk-pad, 8px); border-radius: var(--radius);
+  background: radial-gradient(circle at 20% 30%, #ff6b9a88, transparent 55%), radial-gradient(circle at 75% 70%, #4aa8ff88, transparent 55%), var(--colorBg);
+  box-shadow: inset 0 0 0 1px var(--colorBorder); }
+.vk-preview button { height: 46px; }
+/* stock style or mod off: nothing of ours to preview */
+html:is([data-vk-style="windows"], :not([data-vk-on])) .vk-preview { display: none; }
+.vk-panel [hidden] { display: none !important; }
+
+dialog.vk-overlay { width: min(720px, 92vw); max-height: 86vh; overflow: auto; padding: 20px 26px; border: 1px solid var(--colorBorder); border-radius: 14px; background: var(--colorBg); color: var(--colorFg); box-shadow: 0 24px 80px rgb(0 0 0 / .5); }
+dialog.vk-overlay::backdrop { background: rgb(0 0 0 / .45); }
+dialog.vk-overlay .vk-close { float: right; }
+html[data-vk-anim] dialog.vk-overlay[open] { animation: vk-pop .2s cubic-bezier(.2,.9,.3,1.2); }

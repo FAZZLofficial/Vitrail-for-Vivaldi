@@ -1,0 +1,5 @@
+*.vk-orig
+*.zip
+dist/
+node_modules/
+.serena/

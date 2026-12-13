@@ -1,0 +1,67 @@
+# Hooks VivaldiKit into every installed Vivaldi version. Safe to run again and again:
+# the scheduled task does exactly that after Vivaldi updates itself.
+param(
+    [string]$AppRoot = "$env:LOCALAPPDATA\Vivaldi\Application",
+    [string]$InstallDir = "$env:USERPROFILE\VivaldiKit",
+    [switch]$NoTask,
+    [switch]$Quiet
+)
+$ErrorActionPreference = "Stop"
+$utf8 = New-Object Text.UTF8Encoding $false
+$mark = "<!-- vivaldikit -->"
+
+function Write-Info($text) { if (-not $Quiet) { $text } }
+
+# Puts $tags in front of $anchor. An already hooked file is rebuilt from its backup, so new tags arrive too.
+function Add-Hook($file, $anchor, $tags, $version) {
+    $html = [IO.File]::ReadAllText($file)
+    if ($html.Contains($mark)) {
+        if (-not (Test-Path "$file.vk-orig")) { return }
+        $html = [IO.File]::ReadAllText("$file.vk-orig")
+    } else {
+        Copy-Item $file "$file.vk-orig" -Force
+    }
+    if (-not $html.Contains($anchor)) { Write-Warning "${version}: $file has no '$anchor', skipped"; return }
+    $block = (@($mark) + $tags) -join "`n"
+    [IO.File]::WriteAllText($file, $html.Replace($anchor, "$block`n$anchor"), $utf8)
+    Write-Info "${version}: hooked $(Split-Path $file -Leaf)"
+}
+
+$mod = Join-Path $PSScriptRoot "mod"                       # installed copy
+if (-not (Test-Path $mod)) { $mod = Join-Path $PSScriptRoot "..\mod" }   # project folder
+if (-not (Test-Path $mod)) { throw "mod folder not found next to $PSScriptRoot" }
+
+# Keep an own copy so the task does not depend on the project folder.
+if ([IO.Path]::GetFullPath($PSScriptRoot) -ne [IO.Path]::GetFullPath($InstallDir)) {
+    New-Item -ItemType Directory -Force "$InstallDir\mod" | Out-Null
+    Copy-Item "$mod\*" "$InstallDir\mod" -Force
+    Copy-Item "$PSScriptRoot\install.ps1", "$PSScriptRoot\uninstall.ps1" $InstallDir -Force
+}
+
+$found = 0
+foreach ($version in Get-ChildItem $AppRoot -Directory) {
+    $ui = Join-Path $version.FullName "resources\vivaldi"
+    $window = Join-Path $ui "window.html"
+    if (-not (Test-Path $window)) { continue }
+    $found++
+    New-Item -ItemType Directory -Force "$ui\vivaldikit" | Out-Null
+    Copy-Item "$mod\*" "$ui\vivaldikit" -Force
+
+    $tags = @('<link rel="stylesheet" href="vivaldikit/vivaldikit.css" />') +
+        ("core", "tabs", "page", "start", "menu", "dropdown", "downloads", "settings" | ForEach-Object { "<script src=`"vivaldikit/$_.js`"></script>" })
+    Add-Hook $window "</body>" $tags $version.Name
+    # main.html runs Vivaldi's own code; our hook has to be there before it.
+    Add-Hook (Join-Path $ui "main.html") '<script src="background-common-bundle.js">' @('<script src="vivaldikit/main.js"></script>') $version.Name
+}
+if (-not $found) { throw "no Vivaldi version found under $AppRoot" }
+
+if (-not $NoTask) {
+    $action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\conhost.exe" `
+        -Argument "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$InstallDir\install.ps1`" -Quiet"
+    $logon = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
+    $hourly = New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterval (New-TimeSpan -Hours 1)
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
+    Register-ScheduledTask -TaskName "VivaldiKit Repatch" -Action $action -Trigger $logon, $hourly -Settings $settings -Force | Out-Null
+    Write-Info "task 'VivaldiKit Repatch' registered"
+}
+Write-Info "Done. Restart Vivaldi (or open a new window) to see VivaldiKit."
