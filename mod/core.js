@@ -2,7 +2,7 @@
 (() => {
   if (window.VK) return;
 
-  const NAME = "FazzlKit", VERSION = "1.2.0", AUTHOR = "FAZZL";
+  const NAME = "FazzlKit", VERSION = "1.2.1", AUTHOR = "FAZZL";
   const KEY = "vivaldikit";
   const defaults = {
     enabled: true,

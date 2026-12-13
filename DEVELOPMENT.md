@@ -1,4 +1,4 @@
-# FazzlKit for Vivaldi: development notes (1.2.0)
+# FazzlKit for Vivaldi: development notes (1.2.1)
 
 The displayed name is "FazzlKit". Folders, the storage key, the task "VivaldiKit Repatch" and file names are
 still `vivaldikit`. Name and version are at the top of `mod/core.js`.
@@ -114,9 +114,7 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
 
 ## 6. Not tested
 
-- Tab dragging with a real mouse.
 - Behaviour after a real Vivaldi update (the task exists, no update seen yet).
-- Quick commands window.
-- From the web page menu: copy/save image, save link, print, search (only the "command" variant was tested).
+- Search from the web page menu (only the "command" variant was tested).
 - Menus in pop-up windows (a second normal window loads the mod).
 - Workspace switching with many tabs; start page with its own background image.

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.1 (2026-12-13)
 
 - Dragging a tab: the hover lift and soft transitions pause, so tabs only follow Vivaldi
 
