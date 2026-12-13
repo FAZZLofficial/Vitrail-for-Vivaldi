@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3 (2026-12-13)
+
+- Closing a tab is fast again: the other tabs move up at once and push the closing tab out of its place, instead of waiting for it
+- Closing with the mouse: the other tabs slide into the gap instead of jumping
+- The "+" button slides over when a tab is opened or closed
+
 ## 1.2.2 (2026-12-13)
 
 - Fixed: closing a tab played inside the neighbouring tab, which had already moved into its place. The tabs to the right and the "+" button now wait until the closing tab is gone, then move up

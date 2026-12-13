@@ -29,7 +29,7 @@
     fade: { off: "none", origin: "center", easing: "ease-in-out", length: 1.6 },
   });
 
-  // per style: where a closing tab goes. The neighbours wait for it (see hold), so it leaves a free slot.
+  // per style: where a closing tab goes, while the neighbours push it out of its slot (see squeeze)
   const exits = (vertical) => ({
     spring: { to: vertical ? "translateX(-70%) scale(.6)" : "translateY(95%) scale(.6) rotate(5deg)", origin: "center" },
     grow: { to: vertical ? "scale(1,0)" : "scale(0,.8)", origin: vertical ? "center top" : "left center" },
@@ -72,64 +72,74 @@
   }, true);
   for (const type of ["mouseup", "dragend", "drop"]) addEventListener(type, release, true);
 
-  // On closing, Vivaldi moves the neighbours and the "+" button into the gap at once, right under
-  // the closing tab. An animation overrides its inline styles, so they stay put until the tab is gone.
-  const MOVED = ".tab-position:not(.vk-ghost), .resize"; // .resize is as long as the tabs, "+" follows it
-  const keys = (node) => node.matches(".resize") ? ["maxWidth", "maxHeight"] : ["--PositionX", "--PositionY", "--Width"];
-  const holding = new WeakMap(); // element -> its running hold
+  const slideFrom = (element, vertical, by, composite = "replace") => element.animate(
+    [{ translate: vertical ? `0px ${by}px` : `${by}px 0px` }, { translate: "0px 0px" }],
+    { duration: VK.settings.tabs.duration * .8, easing: "cubic-bezier(.3,.7,.4,1)", composite });
 
-  // Vivaldi has often done its first step before the tab element goes, so keep the style from before
-  const earlier = new WeakMap(); // element -> inline style at the start of the current run of changes
-  const remember = (records) => {
-    const now = performance.now();
-    for (const { target, oldValue } of records) {
-      if (!target.matches(MOVED)) continue;
-      let entry = earlier.get(target);
-      if (!entry || now - entry.at > 50) earlier.set(target, entry = { style: oldValue ?? "" });
-      entry.at = now;
+  // The "+" button sits behind the tab strip, whose length Vivaldi changes in one step on opening and
+  // closing. The observer runs before the next paint, so the button can start from where it was.
+  const lengths = new WeakMap(); // .resize -> its last size
+  const stripSize = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const now = [target.offsetWidth, target.offsetHeight];
+      const before = lengths.get(target);
+      lengths.set(target, now);
+      if (!before || !VK.animations() || Date.now() - born < 3000) continue;
+      const vertical = !!target.closest("#tabs-tabbar-container.left, #tabs-tabbar-container.right");
+      const by = before[vertical ? 1 : 0] - now[vertical ? 1 : 0];
+      // small steps are already smooth
+      if (Math.abs(by) < 20) continue;
+      for (const button of target.parentElement.querySelectorAll(".newtab")) slideFrom(button, vertical, by, "add");
     }
-  };
-  const styleWatch = new MutationObserver(remember);
-  styleWatch.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["style"], attributeOldValue: true });
+  });
+  const watched = new WeakSet();
+  const watchStrips = () => document.querySelectorAll("#tabs-container .resize").forEach((node) => {
+    if (!watched.has(node)) stripSize.observe(node);
+    watched.add(node);
+  });
 
-  const parsed = document.createElement("i").style;
-  function boxes(parent) {
-    remember(styleWatch.takeRecords());
-    const resize = parent.closest(".resize");
-    return [...parent.querySelectorAll(".tab-position:not(.vk-ghost)"), ...(resize ? [resize] : [])].map((node) => {
-      const entry = earlier.get(node);
-      const old = !holding.has(node) && entry && performance.now() - entry.at < 50;
-      if (old) parsed.cssText = entry.style;
-      const computed = getComputedStyle(node);
-      return [node, Object.fromEntries(keys(node).map((key) => {
-        const value = old && (key.startsWith("--") ? parsed.getPropertyValue(key) : parsed[key]);
-        return [key, value || (key.startsWith("--") ? computed.getPropertyValue(key) : computed[key])];
-      }))];
-    });
+  // Closing with the mouse, Vivaldi does not slide: the neighbours jump into the gap. That jump is
+  // turned into a short slide, started before the next paint.
+  function slide(node, strip) {
+    const vertical = isVertical(strip);
+    const [position, length, start] = vertical ? ["--PositionY", "--Height", "top"] : ["--PositionX", "--Width", "left"];
+    const width = parseFloat(node.style.getPropertyValue(length));
+    if (!width) return;
+    const from = strip.getBoundingClientRect()[start] + parseFloat(node.style.getPropertyValue(position));
+    const after = [...strip.querySelectorAll(".tab-position:not(.vk-ghost)")].filter((tab) => tab.getBoundingClientRect()[start] >= from - 1);
+    const rects = after.map((tab) => tab.getBoundingClientRect());
+    const jumped = rects.some((rect) => rect[start] - from < width * .1);
+    if (jumped) after.forEach((tab) => slideFrom(tab, vertical, width));
   }
 
-  function hold(node, box, time) {
-    if (!node.isConnected) return;
-    holding.get(node)?.cancel();
-    const still = node.animate([box, box], { duration: time, fill: "forwards" });
-    holding.set(node, still);
-    const release = () => {
-      if (holding.get(node) !== still) return; // done already, or a newer hold took over
-      holding.delete(node);
-      const from = node.getBoundingClientRect();
-      still.cancel();
-      const to = node.getBoundingClientRect();
-      if (["x", "y", "width", "height"].every((key) => Math.abs(from[key] - to[key]) < 1)) return;
-      const size = (rect) => node.matches(".resize") ? { maxWidth: `${rect.width}px`, maxHeight: `${rect.height}px` } : { width: `${rect.width}px` };
-      node.animate(
-        [{ translate: `${from.x - to.x}px ${from.y - to.y}px`, ...size(from) }, { translate: "0px 0px", ...size(to) }],
-        { duration: time * .8, easing: smooth });
+  // The closing tab is cut off at the edges of whatever moves into its slot: it is pushed away and
+  // never shows inside another tab.
+  function squeeze(copy, vertical) {
+    const [start, end, size] = vertical ? ["top", "bottom", "height"] : ["left", "right", "width"];
+    const slot = copy.getBoundingClientRect();
+    const others = [...copy.parentElement.querySelectorAll(".tab-position:not(.vk-ghost)"), ...document.querySelectorAll(".newtab")];
+    // sorted into before and after now, because later one of them sits exactly in the slot
+    const after = new Set(others.filter((node) => node.getBoundingClientRect()[start] >= slot[start] - 1));
+    const cut = () => {
+      if (!copy.isConnected) return;
+      let from = slot[start];
+      let to = slot[end];
+      for (const node of others) {
+        const rect = node.getBoundingClientRect();
+        if (!rect[size] || !node.isConnected) continue;
+        if (after.has(node)) to = Math.min(to, rect[start]);
+        else from = Math.max(from, rect[end]);
+      }
+      const head = Math.max(0, from - slot[start]);
+      const tail = Math.max(0, slot[end] - Math.max(from, to));
+      // the other two sides stay open, for styles that leave downwards or sideways
+      copy.style.clipPath = vertical ? `inset(${head}px -200px ${tail}px -200px)` : `inset(-200px ${tail}px -200px ${head}px)`;
+      requestAnimationFrame(cut);
     };
-    still.finished.then(release, () => {});
-    setTimeout(release, time + 300); // hidden windows pause animations
+    cut();
   }
 
-  function ghost(node, parent, neighbours) {
+  function ghost(node, parent) {
     const copy = node.cloneNode(true);
     copy.classList.add("vk-ghost");
     copy.setAttribute("aria-hidden", "true");
@@ -143,7 +153,7 @@
     host.append(copy);
     const animation = play(copy, VK.settings.tabs.close, true, isVertical(host));
     if (!animation) return copy.remove();
-    for (const [other, box] of neighbours) hold(other, box, VK.settings.tabs.duration);
+    squeeze(copy, isVertical(host));
     animation.finished.finally(() => copy.remove());
     setTimeout(() => copy.remove(), VK.settings.tabs.duration + 300); // hidden windows pause animations
   }
@@ -157,6 +167,7 @@
   });
 
   VK.onDom((records) => {
+    watchStrips();
     for (const record of records) {
       for (const node of tabNodes(record.addedNodes)) {
         const id = tabId(node);
@@ -166,14 +177,19 @@
         if (VK.animations() && Date.now() - born > 3000) play(node, VK.settings.tabs.open, false);
       }
       if (!VK.animations()) continue;
-      for (const node of tabNodes(record.removedNodes)) {
+      const removed = tabNodes(record.removedNodes);
+      for (const node of removed) {
         const id = tabId(node);
         if (!id || VK.settings.tabs.close === "none" || Date.now() - born < 3000) continue;
-        const gone = [node, record.target, boxes(record.target)]; // measured before Vivaldi moves anything
-        pending.set(id, gone);
+        // one tab gone for good: not a move, and not a workspace switch
+        if (removed.length === 1 && !document.querySelector(`.tab-wrapper[data-id="tab-${id}"]`)) {
+          const strip = record.target.closest(".tab-strip");
+          if (strip) slide(node, strip);
+        }
+        pending.set(id, [node, record.target]);
         setTimeout(() => pending.delete(id), 500); // still there: hibernated or hidden with a workspace
         chrome.tabs.get(id, () => {
-          if (chrome.runtime.lastError && pending.delete(id)) ghost(...gone);
+          if (chrome.runtime.lastError && pending.delete(id)) ghost(node, record.target);
         });
       }
     }
