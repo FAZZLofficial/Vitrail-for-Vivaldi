@@ -1,4 +1,4 @@
-# Hooks VivaldiKit into every installed Vivaldi version. Safe to run again and again:
+# Hooks FazzlKit into every installed Vivaldi version. Safe to run again and again:
 # the scheduled task does exactly that after Vivaldi updates itself.
 param(
     [string]$AppRoot = "$env:LOCALAPPDATA\Vivaldi\Application",
@@ -64,4 +64,4 @@ if (-not $NoTask) {
     Register-ScheduledTask -TaskName "VivaldiKit Repatch" -Action $action -Trigger $logon, $hourly -Settings $settings -Force | Out-Null
     Write-Info "task 'VivaldiKit Repatch' registered"
 }
-Write-Info "Done. Restart Vivaldi (or open a new window) to see VivaldiKit."
+Write-Info "Done. Restart Vivaldi (or open a new window) to see FazzlKit."

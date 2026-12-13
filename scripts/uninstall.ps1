@@ -1,4 +1,4 @@
-# Removes VivaldiKit and puts Vivaldi's window.html back.
+# Removes FazzlKit and puts Vivaldi's window.html back.
 param(
     [string]$AppRoot = "$env:LOCALAPPDATA\Vivaldi\Application",
     [string]$InstallDir = "$env:USERPROFILE\VivaldiKit",
@@ -21,4 +21,4 @@ foreach ($version in Get-ChildItem $AppRoot -Directory) {
     if (Test-Path "$ui\vivaldikit") { Remove-Item "$ui\vivaldikit" -Recurse -Force }
 }
 if (Test-Path "$InstallDir\install.ps1") { Remove-Item $InstallDir -Recurse -Force }
-"VivaldiKit removed. Restart Vivaldi."
+"FazzlKit removed. Restart Vivaldi."

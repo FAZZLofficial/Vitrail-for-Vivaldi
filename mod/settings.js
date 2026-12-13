@@ -1,4 +1,4 @@
-// The Glazzl page inside Vivaldi's settings, plus an overlay (Ctrl+Alt+Shift+V) as a fallback.
+// The FazzlKit page inside Vivaldi's settings, plus an overlay (Ctrl+Alt+Shift+V) as a fallback.
 (() => {
   if (!window.VK) return;
 
@@ -69,7 +69,7 @@
     return el("div", { className: "setting-single vk-actions" },
       button("Exportieren", () => {
         const url = URL.createObjectURL(new Blob([JSON.stringify(VK.settings, null, 2)], { type: "application/json" }));
-        el("a", { href: url, download: "glazzl-einstellungen.json" }).click();
+        el("a", { href: url, download: "fazzlkit-einstellungen.json" }).click();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
       }),
       button("Importieren", () => file.click()),

@@ -1,25 +1,27 @@
-# Änderungen
+# Changelog
 
-## 1.1.0 – 13.12.2026
+## 1.1.0 (2026-12-13)
 
-- Tab-Animationen neu: kein Ruckeln und kein verspäteter Start mehr, jeder Stil sieht anders aus
-- Live-Vorschau der Tab-Animationen in den Einstellungen
-- Entfernt: „Tabs gleiten beim Nachrücken“ (Vivaldi macht das selbst, die Option hat es ausgebremst)
-- „Menüs und Popups einblenden“ gilt jetzt auch für das Glas-Kontextmenü, „Animationen an“ auch für die Ladeanzeige
+- New name: FazzlKit for Vivaldi (previously Glazzl)
+- Tab animations rebuilt: no more stutter or late start, and every style now looks different
+- Live preview of the tab animations in the settings
+- Removed the "tabs slide into place" option (Vivaldi already does that, the option only slowed it down)
+- The menus and popups switch now also covers the glass context menu, the animations switch also the loading indicator
+- All documentation is in English
 
-## 1.0.1 – 13.12.2026
+## 1.0.1 (2026-12-13)
 
-- Neu: Klarglas (dunkel oder hell) für Kontextmenüs, unabhängig vom Theme
-- Rechtsklick auf eine Kachel: „In neuem Tab öffnen“ steht wieder oben, „Neue Verknüpfung“ bei Bearbeiten und Löschen
-- Suchfeld und Adressleiste: Beim Schließen der Vorschläge läuft nichts mehr über die Symbole im Feld
+- New: clear glass (dark or light) for context menus, independent of the theme
+- Right click on a tile: "Open in new tab" is on top again, "New shortcut" sits next to Edit and Delete
+- Search field and address bar: closing the suggestions no longer runs over the icons in the field
 
-## 1.0.0 – 13.12.2026
+## 1.0.0 (2026-12-13)
 
-Erste Version.
+First version.
 
-- Fensterknöpfe im macOS-Stil, grau, in eigener Farbe oder aus Glas
-- Animationen für Tabs, Ladeanzeige, Menüs und Suchvorschläge
-- Glas-Kontextmenü, auch auf Webseiten und in Textfeldern
-- Startseite mit Logo, Uhr und Datum mittig, ruhiger Modus
-- Download-Knopf mit Karte, Fortschrittsring und Haken
-- Glas-Seitenpaneele, saubere Seitenecken
+- Window buttons in macOS style, gray, a custom colour or glass
+- Animations for tabs, loading, menus and suggestions
+- Glass context menu, also on web pages and in text fields
+- Start page with logo, clock and date centred, calm mode
+- Download button with card, progress ring and check mark
+- Glass side panels, clean page corners
