@@ -58,6 +58,20 @@
 
   VK.tabs = { play };
 
+  // While a tab is dragged it must only follow Vivaldi: no hover lift, no soft transitions.
+  // The drag itself is native, so the page may never see the button come up again.
+  let pressed = null;
+  const release = () => { pressed = null; delete document.documentElement.dataset.vkDrag; };
+  addEventListener("mousedown", (event) => {
+    release();
+    if (event.button === 0 && event.target.closest?.(".tab-strip .tab-position")) pressed = [event.clientX, event.clientY];
+  }, true);
+  addEventListener("mousemove", (event) => {
+    if (!(event.buttons & 1)) release();
+    else if (pressed && Math.hypot(event.clientX - pressed[0], event.clientY - pressed[1]) > 4) document.documentElement.dataset.vkDrag = "";
+  }, true);
+  for (const type of ["mouseup", "dragend", "drop"]) addEventListener(type, release, true);
+
   function ghost(node, parent) {
     const copy = node.cloneNode(true);
     copy.classList.add("vk-ghost");

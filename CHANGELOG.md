@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Dragging a tab: the hover lift and soft transitions pause, so tabs only follow Vivaldi
+
 ## 1.2.0 (2026-12-13)
 
 - English and German; English is the default, the language is the first entry on the settings page

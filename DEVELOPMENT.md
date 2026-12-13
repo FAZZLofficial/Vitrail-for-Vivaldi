@@ -109,18 +109,14 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
   or the window keeps the old colours.
 - Clicks in web pages do not reach Vivaldi's document; the download card asks `VK.pageClickedSince` instead.
 - Never load the mod twice into the same window (the settings instances remove each other).
+- Tab dragging is native (`vivaldi.tabsPrivate.startDrag`), so the test instance cannot drive it. While a tab is
+  held and moved, `tabs.js` sets `data-vk-drag` and the hover lift and tab transitions are off.
 
 ## 6. Not tested
 
-- Download card: opening a file by click, "show in folder", very long file names.
-- History, notes, translate and bookmark panels in glass style (tested: downloads); panel on the right.
-- "New shortcut": the dialog opened, nothing was saved.
-- A real Vivaldi profile (test profile only).
-- The theme question typed in a real console window (only piped answers and the mod side were tested).
+- Tab dragging with a real mouse.
 - Behaviour after a real Vivaldi update (the task exists, no update seen yet).
-- Buttons on the left together with a horizontal menu bar, pop-up windows, full screen.
-- Vertical tabs, tab stacks, switching workspaces with many tabs, dragging with the mouse.
 - Quick commands window.
-- Bookmark and panel menus, menus in pop-up windows, with two open windows, on pages with their own zoom or frames.
 - From the web page menu: copy/save image, save link, print, search (only the "command" variant was tested).
-- Start page with very many tiles (scrolling) and with its own background image.
+- Menus in pop-up windows (a second normal window loads the mod).
+- Workspace switching with many tabs; start page with its own background image.
