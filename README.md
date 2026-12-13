@@ -3,7 +3,7 @@
 Ein Mod, der die Oberfläche des Vivaldi-Browsers moderner und lebendiger macht: Glas, weiche Animationen,
 Fensterknöpfe im macOS-Stil und eine aufgeräumte Startseite.
 
-von FAZZL · Version 1.0.1 · Windows
+von FAZZL · Version 1.1.0 · Windows
 
 ![Startseite](docs/startseite.png)
 

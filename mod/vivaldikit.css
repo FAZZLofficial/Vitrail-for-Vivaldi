@@ -1,4 +1,4 @@
-/* Glazzl 1.0.1 by FAZZL. Everything hangs on data-vk-* attributes of <html>; without them nothing changes.
+/* Glazzl 1.1.0 by FAZZL. Everything hangs on data-vk-* attributes of <html>; without them nothing changes.
    Colours come from Vivaldi's theme variables. #browser#browser outranks Vivaldi's own rules. */
 
 /* ---------------- window buttons */
@@ -89,7 +89,6 @@ html[data-vk-side="left"][data-vk-style="windows"] { --vk-group: 140px; }
 
 /* ---------------- tabs */
 
-html[data-vk-glide]:not(.vk-dragging) .tab-strip .tab-position { transition: transform var(--vk-dur) cubic-bezier(.25,.8,.3,1), width var(--vk-dur) cubic-bezier(.25,.8,.3,1), height var(--vk-dur) cubic-bezier(.25,.8,.3,1); }
 .tab-strip .tab-position.vk-ghost { pointer-events: none; transition: none !important; z-index: 0 !important; }
 
 html[data-vk-pills] #browser#browser .tab-position .tab { border-radius: 10px; }
@@ -191,7 +190,7 @@ html[data-vk-anim] .vk-dl-check { transition: opacity .2s ease, scale .3s cubic-
 .vk-dl-tool:hover, .vk-dl-all:hover { opacity: 1; background: color-mix(in srgb, var(--colorFg) 13%, transparent); }
 .vk-dl-all { width: 100%; margin-top: 6px; padding: 7px; border-top: 1px solid color-mix(in srgb, var(--colorFg) 11%, transparent); }
 .vk-dl-empty { padding: 14px 8px; opacity: .6; text-align: center; }
-html[data-vk-anim] .vk-menu.vk-dl-pop.vk-dl-out { opacity: 0; scale: .95; translate: 0 -8px; transition: opacity .16s ease, scale .16s ease, translate .16s ease; }
+html[data-vk-menus][data-vk-anim] .vk-menu.vk-dl-pop.vk-dl-out { opacity: 0; scale: .95; translate: 0 -8px; transition: opacity .16s ease, scale .16s ease, translate .16s ease; }
 
 /* ---------------- start page */
 
@@ -307,12 +306,12 @@ html[data-vk-loading] #browser#browser progress:is(.page-progress-indicator, .pa
 
 @keyframes vk-menu-in { from { opacity: 0; scale: .88; translate: 0 -6px; } }
 @keyframes vk-row-in { from { opacity: 0; translate: -6px 0; } }
-html[data-vk-anim] .vk-menu { animation: vk-menu-in .22s cubic-bezier(.2,.9,.25,1.25); }
-html[data-vk-anim] .vk-menu > .vk-item { animation: vk-row-in .2s ease backwards; transition: background-color .1s ease; }
-html[data-vk-anim] .vk-menu > .vk-item:nth-child(n+3) { animation-delay: .025s; }
-html[data-vk-anim] .vk-menu > .vk-item:nth-child(n+6) { animation-delay: .05s; }
-html[data-vk-anim] .vk-menu > .vk-item:nth-child(n+10) { animation-delay: .075s; }
-html[data-vk-anim] .vk-menu-layer.vk-leaving .vk-menu { opacity: 0; scale: .95; transition: opacity .1s ease, scale .1s ease; }
+html[data-vk-menus][data-vk-anim] .vk-menu { animation: vk-menu-in .22s cubic-bezier(.2,.9,.25,1.25); }
+html[data-vk-menus][data-vk-anim] .vk-menu > .vk-item { animation: vk-row-in .2s ease backwards; transition: background-color .1s ease; }
+html[data-vk-menus][data-vk-anim] .vk-menu > .vk-item:nth-child(n+3) { animation-delay: .025s; }
+html[data-vk-menus][data-vk-anim] .vk-menu > .vk-item:nth-child(n+6) { animation-delay: .05s; }
+html[data-vk-menus][data-vk-anim] .vk-menu > .vk-item:nth-child(n+10) { animation-delay: .075s; }
+html[data-vk-menus][data-vk-anim] .vk-menu-layer.vk-leaving .vk-menu { opacity: 0; scale: .95; transition: opacity .1s ease, scale .1s ease; }
 
 /* Clear glass: neutral instead of theme colours, so it suits any web page. Also used by the download card. */
 html:is([data-vk-menutint="dark"], [data-vk-menutint="light"]) .vk-menu {
@@ -326,6 +325,12 @@ html[data-vk-menutint="dark"] .vk-menu { --colorFg: #fff; --colorBg: #1c1c1e; --
 html[data-vk-menutint="light"] .vk-menu { --colorFg: #1c1c1e; --colorBg: #fff; --colorHighlightBg: rgb(0 0 0 / .1); --colorHighlightFg: #000; background: rgb(255 255 255 / .58); }
 
 /* ---------------- settings page */
+.vk-tabdemo { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; max-width: 420px; }
+.vk-demo-strip { flex-basis: 100%; display: flex; gap: 4px; padding: 6px; overflow: hidden; border-radius: 12px; background: var(--colorBgDark, var(--colorBg)); }
+.vk-demo-tab { flex: 1; min-width: 0; }
+.vk-demo-tab .tab-wrapper { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 10px; background: color-mix(in srgb, var(--colorFg) 10%, transparent); }
+.vk-demo-new .tab-wrapper { background: var(--colorHighlightBg); color: var(--colorHighlightFg); }
+.vk-demo-tab i { width: 12px; height: 12px; border-radius: 4px; background: currentColor; opacity: .6; }
 
 .vivaldi-settings .settings-content.vk-active > :not(.vk-panel) { display: none !important; }
 .vivaldi-settings.vk-active-view .settings-navigation .tree-item:not(.vk-nav) .tree-row-selected,

@@ -2,12 +2,12 @@
 (() => {
   if (window.VK) return;
 
-  const NAME = "Glazzl", VERSION = "1.0.1", AUTHOR = "FAZZL";
+  const NAME = "Glazzl", VERSION = "1.1.0", AUTHOR = "FAZZL";
   const KEY = "vivaldikit";
   const defaults = {
     enabled: true,
     buttons: { style: "mac", gray: "neutral", icons: "hover", color: "#8B5CF6", size: 13, spacing: "normal", animate: true, side: "right", dim: false },
-    tabs: { open: "spring", close: "grow", duration: 220, glide: true },
+    tabs: { open: "spring", close: "grow", duration: 220 },
     motion: { enabled: true, hover: true, pills: true, address: true, menus: true, panels: true, lift: false, glass: true, pagemenu: true, loading: true, pageopen: true, panelglass: true, menutint: "theme" },
     downloads: { button: true, popup: true },
     start: { center: true, logo: true, clock: true, date: true, greeting: false, seconds: false, calm: true },
@@ -104,8 +104,7 @@
           on: "1", style: b.style, icons: b.icons, spacing: b.spacing, side: b.side, dim: b.dim,
           btnanim: b.animate && VK.animations(),
           anim: VK.animations(),
-          glide: s.tabs.glide && VK.animations(),
-          hover: m.hover, pills: m.pills, address: m.address, menus: m.menus, panels: m.panels, lift: m.lift, glass: m.glass, loading: m.loading,
+          hover: m.hover, pills: m.pills, address: m.address, menus: m.menus, panels: m.panels, lift: m.lift, glass: m.glass, loading: m.loading && VK.animations(),
           "start-center": st.center, "start-calm": st.calm, panelglass: m.panelglass,
           menutint: m.menutint !== "theme" && m.menutint,
         };
@@ -134,10 +133,6 @@
       VK.set("enabled", !VK.settings.enabled);
     }
   }, true);
-
-  // Vivaldi drags tabs with transforms; a transition on them would lag behind the mouse.
-  addEventListener("dragstart", () => root.classList.add("vk-dragging"), true);
-  for (const type of ["dragend", "drop"]) addEventListener(type, () => root.classList.remove("vk-dragging"), true);
 
   new MutationObserver((records) => domListeners.forEach((fn) => VK.guard("dom", fn)(records)))
     .observe(root, { childList: true, subtree: true });

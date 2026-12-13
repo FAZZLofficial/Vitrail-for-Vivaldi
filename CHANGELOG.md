@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.1.0 – 13.12.2026
+
+- Tab-Animationen neu: kein Ruckeln und kein verspäteter Start mehr, jeder Stil sieht anders aus
+- Live-Vorschau der Tab-Animationen in den Einstellungen
+- Entfernt: „Tabs gleiten beim Nachrücken“ (Vivaldi macht das selbst, die Option hat es ausgebremst)
+- „Menüs und Popups einblenden“ gilt jetzt auch für das Glas-Kontextmenü, „Animationen an“ auch für die Ladeanzeige
+
 ## 1.0.1 – 13.12.2026
 
 - Neu: Klarglas (dunkel oder hell) für Kontextmenüs, unabhängig vom Theme

@@ -29,7 +29,29 @@
   const group = (title, ...rows) => el("div", { className: "setting-group" }, el("h3", {}, title), ...rows);
   const section = (title, ...groups) => el("section", { className: "setting-section" }, el("div", {}, el("div", {}, el("h2", {}, title)), ...groups));
 
-  const ANIMS = [["spring", "Federn"], ["grow", "Wachsen"], ["pop", "Aufpoppen"], ["slide", "Gleiten"], ["fade", "Einblenden"], ["none", "Aus"]];
+  const OPEN = [["spring", "Federn"], ["grow", "Aufziehen"], ["pop", "Aufpoppen"], ["slide", "Hochgleiten"], ["fade", "Einblenden"], ["none", "Aus"]];
+  const CLOSE = [["spring", "Wegfedern"], ["grow", "Zusammenziehen"], ["pop", "Zerploppen"], ["slide", "Abtauchen"], ["fade", "Ausblenden"], ["none", "Aus"]];
+
+  // A sample tab that shows the chosen animation right in the settings.
+  function tabDemo() {
+    const tab = (text, extra = "") => el("span", { className: `vk-demo-tab ${extra}` }, el("span", { className: "tab-wrapper" }, el("i"), text));
+    const sample = tab("Neuer Tab", "vk-demo-new");
+    let timer = 0, gone = null;
+    const run = (what) => {
+      clearTimeout(timer);
+      gone?.cancel();
+      sample.querySelector(".tab-wrapper").getAnimations().forEach((a) => a.cancel());
+      const { open, close } = VK.settings.tabs;
+      if (what === "open") return void VK.tabs?.play(sample, open, false, false);
+      gone = VK.tabs?.play(sample, close, true, false);
+      timer = setTimeout(() => { gone?.cancel(); VK.tabs?.play(sample, open, false, false); }, VK.settings.tabs.duration + 600);
+    };
+    const button = (value, what) => el("input", { type: "button", value, onclick: () => run(what) });
+    const box = el("div", { className: "vk-tabdemo" }, el("div", { className: "vk-demo-strip", "aria-hidden": "true" }, tab("Startseite"), sample),
+      button("Öffnen ansehen", "open"), button("Schließen ansehen", "close"));
+    box.run = run;
+    return box;
+  }
 
   function preview() {
     return el("div", { className: "vk-preview", "aria-hidden": "true" },
@@ -103,10 +125,10 @@
           check("Bei neuem Download kurz aufklappen", "downloads.popup"))),
       section("Tabs",
         group("Öffnen und Schließen",
-          select("Neuer Tab", "tabs.open", ANIMS),
-          select("Tab schließen", "tabs.close", ANIMS),
-          range("Dauer", "tabs.duration", 120, 400, 20, "ms"),
-          check("Tabs gleiten beim Nachrücken", "tabs.glide"))),
+          select("Neuer Tab", "tabs.open", OPEN),
+          select("Tab schließen", "tabs.close", CLOSE),
+          range("Tempo (Dauer)", "tabs.duration", 120, 400, 20, "ms"),
+          tabDemo())),
       section("Oberfläche",
         group("Animationen",
           check("Animationen an", "motion.enabled", "Windows-Einstellung „Animationen reduzieren“ hat Vorrang."),
@@ -134,6 +156,7 @@
       if (!input) return;
       const value = input.type === "checkbox" ? input.checked : input.type === "range" ? Number(input.value) : input.value;
       VK.set(input.dataset.vkKey, value);
+      if (input.dataset.vkKey.startsWith("tabs.")) panel.querySelector(".vk-tabdemo").run(input.dataset.vkKey === "tabs.close" ? "close" : "open");
     });
     sync(panel);
     return panel;

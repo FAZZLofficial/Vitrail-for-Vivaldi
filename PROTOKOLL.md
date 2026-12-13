@@ -1,4 +1,4 @@
-# Glazzl-Protokoll (Version 1.0.1, von FAZZL)
+# Glazzl-Protokoll (Version 1.1.0, von FAZZL)
 
 Angezeigt wird „Glazzl“; Ordner, Speicher-Schlüssel, Aufgabe „VivaldiKit Repatch“ und Dateinamen heißen weiter `vivaldikit`.
 Name und Version stehen oben in `mod/core.js`.
@@ -89,6 +89,9 @@ stündlich, Kopie in `%USERPROFILE%\VivaldiKit`) hängt den Mod dann wieder ein.
 - Maße der Vorschlagsliste über `offsetWidth/Height` nehmen: beim Aufklappen ist sie skaliert. Die Kopie
   braucht diese Maße fest, weil ihr ohne die „offen“-Klasse des Felds andere Regeln gelten. Nichts darf über
   das Feld laufen, sonst fährt es über die Symbole darin.
+- Vivaldi animiert Breite und Lage der Tabs selbst (per JS, Bild für Bild). Eine CSS-Transition auf
+  `.tab-position` startet dabei bei jedem Bild neu und hält den neuen Tab rund 250 ms bei 0 px. Nur den Inhalt
+  (`.tab-wrapper`) animieren.
 - Klicks in Webseiten erreichen das Vivaldi-Dokument nicht; die Download-Karte fragt dafür `VK.pageClickedSince`.
 - Den Mod nie zweimal in dasselbe Fenster laden (die Settings-Instanzen räumen sich gegenseitig ab).
 
