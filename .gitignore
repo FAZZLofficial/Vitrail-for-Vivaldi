@@ -1,5 +1,6 @@
 *.vk-orig
 *.zip
+!mod/fazzl-theme.zip
 dist/
 node_modules/
 .serena/

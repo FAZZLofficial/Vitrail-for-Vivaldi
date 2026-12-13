@@ -2,10 +2,11 @@
 (() => {
   if (window.VK) return;
 
-  const NAME = "FazzlKit", VERSION = "1.1.0", AUTHOR = "FAZZL";
+  const NAME = "FazzlKit", VERSION = "1.2.0", AUTHOR = "FAZZL";
   const KEY = "vivaldikit";
   const defaults = {
     enabled: true,
+    language: "en",
     buttons: { style: "mac", gray: "neutral", icons: "hover", color: "#8B5CF6", size: 13, spacing: "normal", animate: true, side: "right", dim: false },
     tabs: { open: "spring", close: "grow", duration: 220 },
     motion: { enabled: true, hover: true, pills: true, address: true, menus: true, panels: true, lift: false, glass: true, pagemenu: true, loading: true, pageopen: true, panelglass: true, menutint: "theme" },

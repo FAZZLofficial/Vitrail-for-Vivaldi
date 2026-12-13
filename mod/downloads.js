@@ -30,18 +30,18 @@
   const size = (bytes) => bytes >= 1 << 30 ? `${(bytes / (1 << 30)).toFixed(1)} GB` : bytes >= 1 << 20 ? `${(bytes / (1 << 20)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
   const ago = (time) => {
     const minutes = Math.floor((Date.now() - new Date(time)) / 60000);
-    return minutes < 1 ? "gerade eben" : minutes < 60 ? `vor ${minutes} Min.` : minutes < 1440 ? `vor ${Math.floor(minutes / 60)} Std.` : new Date(time).toLocaleDateString("de-DE");
+    return minutes < 1 ? VK.t("just now") : minutes < 60 ? VK.t("{n} min ago", { n: minutes }) : minutes < 1440 ? VK.t("{n} h ago", { n: Math.floor(minutes / 60) }) : new Date(time).toLocaleDateString(VK.locale());
   };
   const running = (item) => item.state === "in_progress";
   const fraction = (item) => (item.totalBytes > 0 ? item.bytesReceived / item.totalBytes : 0);
 
   function status(item) {
     if (running(item)) {
-      const done = item.totalBytes > 0 ? `${size(item.bytesReceived)} von ${size(item.totalBytes)}` : size(item.bytesReceived);
-      return item.paused ? `Pausiert · ${done}` : done;
+      const done = item.totalBytes > 0 ? VK.t("{done} of {total}", { done: size(item.bytesReceived), total: size(item.totalBytes) }) : size(item.bytesReceived);
+      return item.paused ? `${VK.t("Paused")} · ${done}` : done;
     }
-    if (item.state === "interrupted") return "Abgebrochen";
-    if (item.exists === false) return "Datei gelöscht";
+    if (item.state === "interrupted") return VK.t("Cancelled");
+    if (item.exists === false) return VK.t("File deleted");
     return `${size(item.fileSize || item.totalBytes)} · ${ago(item.endTime || item.startTime)}`;
   }
 
@@ -138,12 +138,12 @@
     tools.dataset.mode = mode;
     tools.replaceChildren(...(running(item)
       ? [item.paused
-          ? tool("Fortsetzen", "M8 5l11 7-11 7z", () => chrome.downloads.resume(item.id, quiet))
-          : tool("Pausieren", "M9 5v14M15 5v14", () => chrome.downloads.pause(item.id, quiet)),
-        tool("Abbrechen", "M6 6l12 12M18 6L6 18", () => chrome.downloads.cancel(item.id, quiet))]
+          ? tool(VK.t("Resume"), "M8 5l11 7-11 7z", () => chrome.downloads.resume(item.id, quiet))
+          : tool(VK.t("Pause"), "M9 5v14M15 5v14", () => chrome.downloads.pause(item.id, quiet)),
+        tool(VK.t("Cancel"), "M6 6l12 12M18 6L6 18", () => chrome.downloads.cancel(item.id, quiet))]
       : [...(item.state === "complete" && item.exists !== false
-          ? [tool("Im Ordner zeigen", "M3 7h6l2 2h10v10H3z", () => chrome.downloads.show(item.id))] : []),
-        tool("Aus der Liste entfernen", "M6 6l12 12M18 6L6 18", () => chrome.downloads.erase({ id: item.id }, quiet))]));
+          ? [tool(VK.t("Show in folder"), "M3 7h6l2 2h10v10H3z", () => chrome.downloads.show(item.id))] : []),
+        tool(VK.t("Remove from list"), "M6 6l12 12M18 6L6 18", () => chrome.downloads.erase({ id: item.id }, quiet))]));
   }
 
   function render() {
@@ -155,7 +155,7 @@
       fill(line, item);
       return line;
     });
-    if (!rows.length) rows.push(el("div", "vk-dl-empty", "Noch keine Downloads"));
+    if (!rows.length) rows.push(el("div", "vk-dl-empty", VK.t("No downloads yet")));
     if (rows.length !== list.childElementCount || rows.some((line, i) => list.children[i] !== line)) list.replaceChildren(...rows);
   }
 
@@ -171,7 +171,7 @@
     close();
     const node = el("div", "vk-menu vk-dl-pop");
     const list = el("div", "vk-dl-list");
-    const all = el("button", "vk-dl-all", "Alle Downloads");
+    const all = el("button", "vk-dl-all", VK.t("All downloads"));
     all.type = "button";
     all.addEventListener("click", () => {
       close();

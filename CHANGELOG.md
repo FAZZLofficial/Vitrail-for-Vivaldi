@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-13)
+
+- English and German; English is the default, the language is the first entry on the settings page
+- The Fazzl theme comes with the mod, and the installer asks whether to activate it
+- German README
+
 ## 1.1.0 (2026-12-13)
 
 - New name: FazzlKit for Vivaldi (previously Glazzl)

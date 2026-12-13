@@ -1,4 +1,4 @@
-# FazzlKit for Vivaldi: development notes (1.1.0)
+# FazzlKit for Vivaldi: development notes (1.2.0)
 
 The displayed name is "FazzlKit". Folders, the storage key, the task "VivaldiKit Repatch" and file names are
 still `vivaldikit`. Name and version are at the top of `mod/core.js`.
@@ -10,6 +10,8 @@ State: 2026-12-13, tested with Vivaldi 8.3.4191.57 (Windows 11) in a separate te
 | Path | Content |
 |---|---|
 | `mod/core.js` | settings (`chrome.storage.local`), sets `data-vk-*` on `<html>`, one DOM observer, emergency switch |
+| `mod/lang.js` | `VK.t()`: texts in the code are English, this file holds the German ones |
+| `mod/theme.js`, `mod/fazzl-theme.zip` | adds the Fazzl theme once per installer run, activates it if asked |
 | `mod/tabs.js` | tab open and close animations |
 | `mod/page.js` | loading state on tabs, fade-in of new pages, position of the right click (`VK.pointer`) |
 | `mod/start.js` | start page: logo with wordmark, clock, date, greeting |
@@ -36,6 +38,16 @@ folder with a clean `window.html`; the task **VivaldiKit Repatch** (at logon and
 
 1. Edit in `mod\`, run `scripts\install.ps1` (also updates the installed copy).
 2. `scripts\test-instance.ps1` (restart the test instance), then check with `cdp.mjs`.
+
+### Texts and theme
+
+A new visible text is written in English and passed through `VK.t()`, with its German version added to
+`mod/lang.js` (in `settings.js` the helpers already translate labels).
+
+The installer's answer is stored in `%USERPROFILE%\VivaldiKit\theme.json` (`run` id and `activate`) and copied
+next to the mod. `theme.js` acts once per `run` id. A new theme: export it in Vivaldi, save it as
+`mod/fazzl-theme.zip`, and adjust `NAME` in `theme.js` if it is renamed. Do not test theme activation by
+installing with `-ActivateTheme` while the normal Vivaldi is in use: both share the program folder.
 
 ### Publishing a new version
 
@@ -90,6 +102,9 @@ folder with a clean `window.html`; the task **VivaldiKit Repatch** (at logon and
   runs over the icons in it.
 - Vivaldi animates tab width and position itself (in JS, frame by frame). A CSS transition on `.tab-position`
   restarts on every frame and keeps a new tab at 0 px for about 250 ms. Animate only the content (`.tab-wrapper`).
+- `vivaldi.themePrivate.import` only puts a theme into `vivaldi.themes.preview`; installing means moving it to
+  `vivaldi.themes.user`. Set `vivaldi.themes.current` before switching `vivaldi.theme.schedule.enabled` to "off",
+  or the window keeps the old colours.
 - Clicks in web pages do not reach Vivaldi's document; the download card asks `VK.pageClickedSince` instead.
 - Never load the mod twice into the same window (the settings instances remove each other).
 
@@ -99,6 +114,7 @@ folder with a clean `window.html`; the task **VivaldiKit Repatch** (at logon and
 - History, notes, translate and bookmark panels in glass style (tested: downloads); panel on the right.
 - "New shortcut": the dialog opened, nothing was saved.
 - A real Vivaldi profile (test profile only).
+- The theme question typed in a real console window (only piped answers and the mod side were tested).
 - Behaviour after a real Vivaldi update (the task exists, no update seen yet).
 - Buttons on the left together with a horizontal menu bar, pop-up windows, full screen.
 - Vertical tabs, tab stacks, switching workspaces with many tabs, dragging with the mouse.

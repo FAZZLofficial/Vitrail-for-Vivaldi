@@ -4,6 +4,8 @@ param(
     [string]$AppRoot = "$env:LOCALAPPDATA\Vivaldi\Application",
     [string]$InstallDir = "$env:USERPROFILE\VivaldiKit",
     [switch]$NoTask,
+    [switch]$ActivateTheme,   # switch Vivaldi to the Fazzl theme
+    [switch]$KeepTheme,       # only add the Fazzl theme to the list
     [switch]$Quiet
 )
 $ErrorActionPreference = "Stop"
@@ -38,6 +40,18 @@ if ([IO.Path]::GetFullPath($PSScriptRoot) -ne [IO.Path]::GetFullPath($InstallDir
     Copy-Item "$PSScriptRoot\install.ps1", "$PSScriptRoot\uninstall.ps1" $InstallDir -Force
 }
 
+# The Fazzl theme: ask once per manual run. The mod reads the answer at the next Vivaldi start.
+if (-not ($ActivateTheme -or $KeepTheme -or $Quiet) -and [Environment]::UserInteractive) {
+    $answer = Read-Host "Activate the Fazzl theme? / Fazzl-Theme aktivieren? [Y/n]"
+    if ($answer -match '^\s*n') { $KeepTheme = $true } else { $ActivateTheme = $true }
+}
+New-Item -ItemType Directory -Force $InstallDir | Out-Null
+$choice = Join-Path $InstallDir "theme.json"
+if ($ActivateTheme -or $KeepTheme) {
+    $json = @{ run = [guid]::NewGuid().ToString(); activate = [bool]$ActivateTheme } | ConvertTo-Json -Compress
+    [IO.File]::WriteAllText($choice, $json, $utf8)
+}
+
 $found = 0
 foreach ($version in Get-ChildItem $AppRoot -Directory) {
     $ui = Join-Path $version.FullName "resources\vivaldi"
@@ -46,9 +60,11 @@ foreach ($version in Get-ChildItem $AppRoot -Directory) {
     $found++
     New-Item -ItemType Directory -Force "$ui\vivaldikit" | Out-Null
     Copy-Item "$mod\*" "$ui\vivaldikit" -Force
+    if (Test-Path $choice) { Copy-Item $choice "$ui\vivaldikit\theme.json" -Force }
+    else { [IO.File]::WriteAllText("$ui\vivaldikit\theme.json", '{"run":null}', $utf8) }
 
     $tags = @('<link rel="stylesheet" href="vivaldikit/vivaldikit.css" />') +
-        ("core", "tabs", "page", "start", "menu", "dropdown", "downloads", "settings" | ForEach-Object { "<script src=`"vivaldikit/$_.js`"></script>" })
+        ("core", "lang", "tabs", "page", "start", "menu", "dropdown", "downloads", "settings", "theme" | ForEach-Object { "<script src=`"vivaldikit/$_.js`"></script>" })
     Add-Hook $window "</body>" $tags $version.Name
     # main.html runs Vivaldi's own code; our hook has to be there before it.
     Add-Hook (Join-Path $ui "main.html") '<script src="background-common-bundle.js">' @('<script src="vivaldikit/main.js"></script>') $version.Name

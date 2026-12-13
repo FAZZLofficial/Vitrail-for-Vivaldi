@@ -3,7 +3,7 @@
 A mod that makes the Vivaldi browser feel more modern and alive: glass, soft animations, macOS-style window
 buttons and a tidy start page.
 
-by FAZZL · version 1.1.0 · Windows
+by FAZZL · version 1.2.0 · Windows · **English** | [Deutsch](README.de.md)
 
 ![Start page](docs/start-page.png)
 
@@ -14,6 +14,8 @@ by FAZZL · version 1.1.0 · Windows
 - **Animations:** opening and closing tabs (with a live preview), loading indicator, new pages, menus, suggestions
 - **Start page:** logo, clock, date and greeting, all centred, calm mode, new shortcut via right click
 - **Downloads:** button next to the address field with a card, progress ring and check mark
+- **Languages:** English (default) and German
+- **Fazzl theme:** a dark blue theme with its own background, installed with the mod
 - **Details:** glass side panels, clean rounded page corners, slim focus ring
 
 | Clear glass | Settings |
@@ -24,7 +26,8 @@ by FAZZL · version 1.1.0 · Windows
 
 1. Download `FazzlKit-<version>.zip` from **Releases** and unpack it.
 2. Double-click `install.cmd`.
-3. Restart Vivaldi.
+3. Answer the question **Activate the Fazzl theme?** (Enter = yes, `n` = only add it to your themes).
+4. Restart Vivaldi.
 
 A scheduled task (`VivaldiKit Repatch`) puts the mod back in after Vivaldi updates itself.
 To upgrade, unpack the new version and run `install.cmd` again.
@@ -32,11 +35,13 @@ To upgrade, unpack the new version and run `install.cmd` again.
 ## Use
 
 - Settings: Vivaldi settings → **FazzlKit**
+- Language: first entry on that page (**Language / Sprache**)
 - Everything off and on again: `Ctrl+Alt+Shift+K`
 - Settings as an overlay: `Ctrl+Alt+Shift+V`
 - Remove: `uninstall.cmd`
 
-The settings inside the browser are currently in German.
+Activating the theme also turns off Vivaldi's light/dark theme schedule; change it under Settings → Themes at any
+time. Removing the mod leaves the theme in your list.
 
 ## Good to know
 

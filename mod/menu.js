@@ -156,7 +156,7 @@
       // Extension, spelling or device entries are filled in natively: offer the system menu for those.
       if (args.more === undefined ? extra : args.more && depth === 0) {
         const row = make("div", "vk-item");
-        row.append(make("span", "vk-icon"), make("span", "vk-name", "Weitere Optionen …"));
+        row.append(make("span", "vk-icon"), make("span", "vk-name", VK.t("More options …")));
         row.vkItem = {};
         row.vkDepth = depth;
         row.addEventListener("pointerup", () => { controller.close(true); api.system(); });

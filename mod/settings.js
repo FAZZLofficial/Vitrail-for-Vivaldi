@@ -11,31 +11,32 @@
     node.append(...children);
     return node;
   };
+  const t = (text, values) => VK.t(text, values);
   const get = (path) => path.split(".").reduce((o, k) => o[k], VK.settings);
 
   const select = (label, path, options) =>
-    el("div", { className: "setting-single vk-row" }, el("label", {}, el("span", {}, label),
-      el("select", { "data-vk-key": path }, ...options.map(([value, text]) => el("option", { value }, text)))));
+    el("div", { className: "setting-single vk-row" }, el("label", {}, el("span", {}, t(label)),
+      el("select", { "data-vk-key": path }, ...options.map(([value, text]) => el("option", { value }, t(text))))));
   const check = (label, path, info) => {
-    const row = el("div", { className: "setting-single" }, el("label", {}, el("input", { type: "checkbox", "data-vk-key": path }), el("span", {}, label)));
-    if (info) row.append(el("p", { className: "info" }, info));
+    const row = el("div", { className: "setting-single" }, el("label", {}, el("input", { type: "checkbox", "data-vk-key": path }), el("span", {}, t(label))));
+    if (info) row.append(el("p", { className: "info" }, t(info)));
     return row;
   };
   const range = (label, path, min, max, step, unit) =>
-    el("div", { className: "setting-single vk-row" }, el("label", {}, el("span", {}, label),
+    el("div", { className: "setting-single vk-row" }, el("label", {}, el("span", {}, t(label)),
       el("input", { type: "range", min, max, step, "data-vk-key": path }), el("output", { "data-vk-unit": unit, "data-vk-for": path })));
   const color = (label, path) =>
-    el("div", { className: "setting-single vk-row" }, el("label", {}, el("span", {}, label), el("input", { type: "color", "data-vk-key": path })));
-  const group = (title, ...rows) => el("div", { className: "setting-group" }, el("h3", {}, title), ...rows);
-  const section = (title, ...groups) => el("section", { className: "setting-section" }, el("div", {}, el("div", {}, el("h2", {}, title)), ...groups));
+    el("div", { className: "setting-single vk-row" }, el("label", {}, el("span", {}, t(label)), el("input", { type: "color", "data-vk-key": path })));
+  const group = (title, ...rows) => el("div", { className: "setting-group" }, el("h3", {}, t(title)), ...rows);
+  const section = (title, ...groups) => el("section", { className: "setting-section" }, el("div", {}, el("div", {}, el("h2", {}, t(title))), ...groups));
 
-  const OPEN = [["spring", "Federn"], ["grow", "Aufziehen"], ["pop", "Aufpoppen"], ["slide", "Hochgleiten"], ["fade", "Einblenden"], ["none", "Aus"]];
-  const CLOSE = [["spring", "Wegfedern"], ["grow", "Zusammenziehen"], ["pop", "Zerploppen"], ["slide", "Abtauchen"], ["fade", "Ausblenden"], ["none", "Aus"]];
+  const OPEN = [["spring", "Spring"], ["grow", "Unfold"], ["pop", "Pop up"], ["slide", "Slide up"], ["fade", "Fade in"], ["none", "Off"]];
+  const CLOSE = [["spring", "Spring away"], ["grow", "Shrink"], ["pop", "Burst"], ["slide", "Dive"], ["fade", "Fade out"], ["none", "Off"]];
 
   // A sample tab that shows the chosen animation right in the settings.
   function tabDemo() {
     const tab = (text, extra = "") => el("span", { className: `vk-demo-tab ${extra}` }, el("span", { className: "tab-wrapper" }, el("i"), text));
-    const sample = tab("Neuer Tab", "vk-demo-new");
+    const sample = tab(t("New tab"), "vk-demo-new");
     let timer = 0, gone = null;
     const run = (what) => {
       clearTimeout(timer);
@@ -47,8 +48,8 @@
       timer = setTimeout(() => { gone?.cancel(); VK.tabs?.play(sample, open, false, false); }, VK.settings.tabs.duration + 600);
     };
     const button = (value, what) => el("input", { type: "button", value, onclick: () => run(what) });
-    const box = el("div", { className: "vk-tabdemo" }, el("div", { className: "vk-demo-strip", "aria-hidden": "true" }, tab("Startseite"), sample),
-      button("Öffnen ansehen", "open"), button("Schließen ansehen", "close"));
+    const box = el("div", { className: "vk-tabdemo" }, el("div", { className: "vk-demo-strip", "aria-hidden": "true" }, tab(t("Start page")), sample),
+      button(t("Preview opening"), "open"), button(t("Preview closing"), "close"));
     box.run = run;
     return box;
   }
@@ -67,13 +68,13 @@
     });
     const button = (value, onclick) => el("input", { type: "button", value, onclick });
     return el("div", { className: "setting-single vk-actions" },
-      button("Exportieren", () => {
+      button(t("Export"), () => {
         const url = URL.createObjectURL(new Blob([JSON.stringify(VK.settings, null, 2)], { type: "application/json" }));
-        el("a", { href: url, download: "fazzlkit-einstellungen.json" }).click();
+        el("a", { href: url, download: "fazzlkit-settings.json" }).click();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
       }),
-      button("Importieren", () => file.click()),
-      button("Zurücksetzen", () => VK.replace(VK.defaults)),
+      button(t("Import"), () => file.click()),
+      button(t("Reset"), () => VK.replace(VK.defaults)),
       file);
   }
 
@@ -95,61 +96,62 @@
   }
 
   function buildPanel() {
-    const panel = el("div", { className: "vk-panel" },
-      section("Fensterknöpfe",
+    const panel = el("div", { className: "vk-panel", "data-vk-lang": VK.settings.language },
+      el("div", { className: "setting-group" }, select("Language / Sprache", "language", [["en", "English"], ["de", "Deutsch"]])),
+      section("Window buttons",
         el("div", { className: "setting-group" }, preview()),
-        group("Aussehen",
-          select("Stil", "buttons.style", [["windows", "Vivaldi (Standard)"], ["mac", "macOS-Farben"], ["gray", "Grau"], ["gray-mac", "Grau, Hover macOS"], ["gray-custom", "Grau, Hover eigene Farbe"], ["custom", "Eigene Farbe"], ["glass", "Glas"], ["glass-mac", "Glas, macOS-Farben"]]),
-          select("Grauton", "buttons.gray", [["neutral", "Neutral"], ["light", "Hell"], ["dark", "Dunkel"], ["black", "Fast schwarz"], ["violet", "Violettgrau"], ["theme", "Aus dem Theme"]]),
-          color("Eigene Farbe", "buttons.color"),
-          select("Symbole", "buttons.icons", [["hover", "Beim Überfahren"], ["always", "Immer"], ["never", "Nie"]])),
-        group("Anordnung",
-          range("Größe", "buttons.size", 11, 20, 1, "px"),
-          select("Abstand", "buttons.spacing", [["normal", "Normal"], ["tight", "Eng wie bei macOS"]]),
-          select("Seite", "buttons.side", [["right", "Rechts"], ["left", "Links (macOS-Reihenfolge)"]]),
-          check("Animiert", "buttons.animate"),
-          check("Grau, wenn das Fenster nicht aktiv ist", "buttons.dim"))),
-      section("Startseite",
-        group("Anzeigen",
-          check("Vivaldi-Logo mit Schriftzug", "start.logo"),
-          check("Uhrzeit", "start.clock"),
-          check("Sekunden", "start.seconds"),
-          check("Datum", "start.date"),
-          check("Begrüßung", "start.greeting")),
-        group("Anordnung",
-          check("Alles mittig", "start.center"),
-          check("Ruhig", "start.calm", "Ohne die Knöpfe „+ Lesezeichen“ und „+ Widget“ (neue Verknüpfung per Rechtsklick auf eine Kachel); das Zahnrad erscheint erst bei Mausnähe."))),
+        group("Look",
+          select("Style", "buttons.style", [["windows", "Vivaldi (default)"], ["mac", "macOS colours"], ["gray", "Gray"], ["gray-mac", "Gray, macOS on hover"], ["gray-custom", "Gray, own colour on hover"], ["custom", "Own colour"], ["glass", "Glass"], ["glass-mac", "Glass, macOS colours"]]),
+          select("Gray tone", "buttons.gray", [["neutral", "Neutral"], ["light", "Light"], ["dark", "Dark"], ["black", "Almost black"], ["violet", "Violet gray"], ["theme", "From the theme"]]),
+          color("Own colour", "buttons.color"),
+          select("Symbols", "buttons.icons", [["hover", "On hover"], ["always", "Always"], ["never", "Never"]])),
+        group("Layout",
+          range("Size", "buttons.size", 11, 20, 1, "px"),
+          select("Spacing", "buttons.spacing", [["normal", "Normal"], ["tight", "Tight, like macOS"]]),
+          select("Side", "buttons.side", [["right", "Right"], ["left", "Left (macOS order)"]]),
+          check("Animated", "buttons.animate"),
+          check("Gray while the window is inactive", "buttons.dim"))),
+      section("Start page",
+        group("Show",
+          check("Vivaldi logo with wordmark", "start.logo"),
+          check("Time", "start.clock"),
+          check("Seconds", "start.seconds"),
+          check("Date", "start.date"),
+          check("Greeting", "start.greeting")),
+        group("Layout",
+          check("Everything centred", "start.center"),
+          check("Calm", "start.calm", "Hides the “+ Bookmark” and “+ Widget” buttons (right-click a tile to add a shortcut); the gear shows up when the pointer comes near."))),
       section("Downloads",
-        group("Knopf neben der Adressleiste",
-          check("Download-Knopf anzeigen", "downloads.button"),
-          check("Bei neuem Download kurz aufklappen", "downloads.popup"))),
+        group("Button next to the address field",
+          check("Show download button", "downloads.button"),
+          check("Open briefly for a new download", "downloads.popup"))),
       section("Tabs",
-        group("Öffnen und Schließen",
-          select("Neuer Tab", "tabs.open", OPEN),
-          select("Tab schließen", "tabs.close", CLOSE),
-          range("Tempo (Dauer)", "tabs.duration", 120, 400, 20, "ms"),
+        group("Opening and closing",
+          select("New tab", "tabs.open", OPEN),
+          select("Close tab", "tabs.close", CLOSE),
+          range("Speed (duration)", "tabs.duration", 120, 400, 20, "ms"),
           tabDemo())),
-      section("Oberfläche",
-        group("Animationen",
-          check("Animationen an", "motion.enabled", "Windows-Einstellung „Animationen reduzieren“ hat Vorrang."),
-          check("Weiche Knöpfe mit Druck-Effekt", "motion.hover"),
-          check("Runde Tabs mit weichem Übergang", "motion.pills"),
-          check("Tab hebt sich beim Überfahren", "motion.lift"),
-          check("Leuchtende Adressleiste beim Tippen", "motion.address"),
-          check("Menüs und Popups einblenden", "motion.menus"),
-          check("Seitenleiste weich öffnen", "motion.panels"),
-          check("Glas-Seitenpaneele", "motion.panelglass", "Lesezeichen, Downloads, Verlauf, Notizen und Übersetzen halb durchsichtig.")),
-        group("Seiten und Menüs",
-          check("Leuchtende Ladeanzeige", "motion.loading"),
-          check("Seiten beim Öffnen einblenden", "motion.pageopen"),
-          check("Glas-Kontextmenü", "motion.glass", "Für Vivaldis Menüs (Logo, Tabs, Leisten, Lesezeichen)."),
-          check("Glas-Menü auch auf Webseiten und in Textfeldern", "motion.pagemenu", "Erweiterungen, Rechtschreibung und Seltenes stehen unter „Weitere Optionen“."),
-          select("Art des Glases", "motion.menutint", [["theme", "In Theme-Farben"], ["dark", "Klarglas, dunkel"], ["light", "Klarglas, hell"]]))),
+      section("Interface",
+        group("Animations",
+          check("Animations on", "motion.enabled", "The Windows setting to reduce animations takes priority."),
+          check("Soft buttons with a press effect", "motion.hover"),
+          check("Round tabs with a soft transition", "motion.pills"),
+          check("Tab lifts on hover", "motion.lift"),
+          check("Glowing address field while typing", "motion.address"),
+          check("Animate menus and popups", "motion.menus"),
+          check("Open the side panel softly", "motion.panels"),
+          check("Glass side panels", "motion.panelglass", "Bookmarks, downloads, history, notes and translate are half transparent.")),
+        group("Pages and menus",
+          check("Glowing loading indicator", "motion.loading"),
+          check("Fade in pages when they open", "motion.pageopen"),
+          check("Glass context menu", "motion.glass", "For Vivaldi's menus (logo, tabs, bars, bookmarks)."),
+          check("Glass menu on web pages and in text fields too", "motion.pagemenu", "Extensions, spelling and rare entries are under “More options”."),
+          select("Kind of glass", "motion.menutint", [["theme", "Theme colours"], ["dark", "Clear glass, dark"], ["light", "Clear glass, light"]]))),
       section(VK.name,
-        group("Allgemein",
-          check(`${VK.name} an`, "enabled", "Notschalter überall in der Vivaldi-Oberfläche: Strg+Alt+Umschalt+K."),
+        group("General",
+          check(t("{name} on", { name: VK.name }), "enabled", "Emergency switch anywhere in Vivaldi's interface: Ctrl+Alt+Shift+K."),
           actions(),
-          el("p", { className: "info" }, `${VK.name} ${VK.version} · von ${VK.author}`))));
+          el("p", { className: "info" }, `${VK.name} ${VK.version} · ${t("by")} ${VK.author}`))));
 
     panel.addEventListener("input", (event) => {
       const input = event.target.closest("[data-vk-key]");
@@ -162,7 +164,14 @@
     return panel;
   }
 
-  VK.onChange(() => document.querySelectorAll(".vk-panel").forEach(sync));
+  VK.onChange(() => {
+    for (const panel of document.querySelectorAll(".vk-panel")) {
+      if (panel.getAttribute("data-vk-lang") === VK.settings.language) { sync(panel); continue; }
+      panel.replaceWith(buildPanel());
+      const close = document.querySelector(".vk-overlay .vk-close");
+      if (close) close.value = t("Close");
+    }
+  });
 
 
   let active = false;
@@ -221,7 +230,7 @@
     const open = document.querySelector("dialog.vk-overlay");
     if (open) return open.close();
     const dialog = el("dialog", { className: "vk-overlay" },
-      el("input", { type: "button", className: "vk-close", value: "Schließen", onclick: () => dialog.close() }),
+      el("input", { type: "button", className: "vk-close", value: t("Close"), onclick: () => dialog.close() }),
       buildPanel());
     dialog.addEventListener("close", () => dialog.remove());
     (document.querySelector("#browser") ?? document.body).append(dialog);

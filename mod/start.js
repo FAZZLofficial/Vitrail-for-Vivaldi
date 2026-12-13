@@ -40,9 +40,9 @@
   function tick() {
     const now = new Date();
     const hour = now.getHours();
-    const time = now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", ...(VK.settings.start.seconds && { second: "2-digit" }) });
-    const date = now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
-    const greeting = hour < 5 ? "Gute Nacht" : hour < 11 ? "Guten Morgen" : hour < 18 ? "Guten Tag" : "Guten Abend";
+    const time = now.toLocaleTimeString(VK.locale(), { hour: "2-digit", minute: "2-digit", ...(VK.settings.start.seconds && { second: "2-digit" }) });
+    const date = now.toLocaleDateString(VK.locale(), { weekday: "long", day: "numeric", month: "long" });
+    const greeting = VK.t(hour < 5 ? "Good night" : hour < 11 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening");
     for (const header of document.querySelectorAll(".vk-start")) {
       text(header.querySelector(".vk-clock"), time);
       text(header.querySelector(".vk-date"), date);

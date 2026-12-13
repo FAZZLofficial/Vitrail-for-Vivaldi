@@ -172,7 +172,7 @@
           if (add) {
             // next to "Bearbeiten" and "Löschen"; at the end if Vivaldi names them differently
             const after = children.findIndex((child) => /l(ö|oe)schen|delete/i.test(child.item?.name?.replace(/&/g, "") ?? ""));
-            const entry = { item: { name: "&Neue Verknüpfung …", type: "command", enabled: true, run: add } };
+            const entry = { item: { name: view.VK.t("&New shortcut …"), type: "command", enabled: true, run: add } };
             if (after < 0) children.push({ separator: true }, entry);
             else children.splice(after + 1, 0, entry);
           }
