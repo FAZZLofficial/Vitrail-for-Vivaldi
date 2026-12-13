@@ -168,8 +168,15 @@
           if (view.VK.menu.pages() && view.VK.pointer) return void pageMenu(args, done, view);
         } else if (view?.VK?.menu?.wanted() && args.documentId === -1) {
           const add = view.VK.newShortcut?.();
-          const extra = add ? [{ item: { name: "&Neue Verknüpfung …", type: "command", enabled: true, run: add } }, { separator: true }] : [];
-          open = view.VK.menu.show({ ...args, children: [...extra, ...args.children] }, api(args.windowId, () => show(args, done)));
+          const children = [...args.children];
+          if (add) {
+            // next to "Bearbeiten" and "Löschen"; at the end if Vivaldi names them differently
+            const after = children.findIndex((child) => /l(ö|oe)schen|delete/i.test(child.item?.name?.replace(/&/g, "") ?? ""));
+            const entry = { item: { name: "&Neue Verknüpfung …", type: "command", enabled: true, run: add } };
+            if (after < 0) children.push({ separator: true }, entry);
+            else children.splice(after + 1, 0, entry);
+          }
+          open = view.VK.menu.show({ ...args, children }, api(args.windowId, () => show(args, done)));
           done?.();
           return;
         }

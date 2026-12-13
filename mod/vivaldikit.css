@@ -1,4 +1,4 @@
-/* Glazzl 1.0.0 by FAZZL. Everything hangs on data-vk-* attributes of <html>; without them nothing changes.
+/* Glazzl 1.0.1 by FAZZL. Everything hangs on data-vk-* attributes of <html>; without them nothing changes.
    Colours come from Vivaldi's theme variables. #browser#browser outranks Vivaldi's own rules. */
 
 /* ---------------- window buttons */
@@ -313,6 +313,17 @@ html[data-vk-anim] .vk-menu > .vk-item:nth-child(n+3) { animation-delay: .025s; 
 html[data-vk-anim] .vk-menu > .vk-item:nth-child(n+6) { animation-delay: .05s; }
 html[data-vk-anim] .vk-menu > .vk-item:nth-child(n+10) { animation-delay: .075s; }
 html[data-vk-anim] .vk-menu-layer.vk-leaving .vk-menu { opacity: 0; scale: .95; transition: opacity .1s ease, scale .1s ease; }
+
+/* Clear glass: neutral instead of theme colours, so it suits any web page. Also used by the download card. */
+html:is([data-vk-menutint="dark"], [data-vk-menutint="light"]) .vk-menu {
+  color: var(--colorFg);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  backdrop-filter: blur(30px) saturate(1.8);
+  border-color: rgb(255 255 255 / .22);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 14px 40px rgb(0 0 0 / .34);
+}
+html[data-vk-menutint="dark"] .vk-menu { --colorFg: #fff; --colorBg: #1c1c1e; --colorHighlightBg: rgb(255 255 255 / .18); --colorHighlightFg: #fff; background: rgb(28 28 30 / .5); }
+html[data-vk-menutint="light"] .vk-menu { --colorFg: #1c1c1e; --colorBg: #fff; --colorHighlightBg: rgb(0 0 0 / .1); --colorHighlightFg: #000; background: rgb(255 255 255 / .58); }
 
 /* ---------------- settings page */
 

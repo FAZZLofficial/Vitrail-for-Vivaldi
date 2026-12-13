@@ -1,15 +1,48 @@
-# Glazzl 1.0.0
+# Glazzl
 
-von FAZZL (interner Name der Dateien und Ordner: VivaldiKit)
+Ein Mod, der die Oberfläche des Vivaldi-Browsers moderner und lebendiger macht: Glas, weiche Animationen,
+Fensterknöpfe im macOS-Stil und eine aufgeräumte Startseite.
 
-Mod für die Vivaldi-Oberfläche: macOS-artige Fensterknöpfe (mit Varianten), Tab-Animationen,
-Glas-Kontextmenü (auch auf Webseiten und in Textfeldern), Startseite mit Logo, Uhr und Datum mittig,
-saubere Seitenecken (auch maximiert), Download-Knopf mit Glas-Karte, Glas-Seitenpaneele, leuchtende Ladeanzeige, Einblenden neuer Seiten, weichere Toolbar, Adressleiste,
-Popups und Paneele. Farben kommen aus deinem Vivaldi-Theme.
+von FAZZL · Version 1.0.1 · Windows
 
-- Installieren: `scripts\install.ps1`, dann Vivaldi neu starten.
-- Einstellen: Vivaldi-Einstellungen → **VivaldiKit** (oberster Eintrag).
-- Aus und an: Strg+Alt+Umschalt+K. Overlay ohne Einstellungsseite: Strg+Alt+Umschalt+V.
-- Entfernen: `scripts\uninstall.ps1`.
+![Startseite](docs/startseite.png)
 
-Details und Grenzen: `PROTOKOLL.md`.
+## Funktionen
+
+- **Fensterknöpfe:** macOS-Farben, Grau, eigene Farbe oder Glas, Größe, Abstand und Seite wählbar
+- **Glas-Kontextmenü:** im Browser, auf Webseiten und in Textfeldern, in Theme-Farben oder als neutrales Klarglas
+- **Animationen:** Tabs öffnen und schließen, Ladeanzeige, neue Seiten, Menüs, Suchvorschläge
+- **Startseite:** Logo, Uhr, Datum und Begrüßung, alles mittig, ruhiger Modus, neue Verknüpfung per Rechtsklick
+- **Downloads:** Knopf neben der Adressleiste mit Karte, Fortschrittsring und Haken
+- **Details:** Glas-Seitenpaneele, saubere runde Seitenecken, schlanker Fokusrand
+
+| Klarglas | Einstellungen |
+|---|---|
+| ![Klarglas](docs/klarglas.png) | ![Einstellungen](docs/einstellungen.png) |
+
+## Installieren
+
+1. Unter **Releases** die Datei `Glazzl-<Version>.zip` herunterladen und entpacken.
+2. `install.cmd` doppelklicken.
+3. Vivaldi neu starten.
+
+Eine geplante Aufgabe (`VivaldiKit Repatch`) hängt den Mod nach Vivaldi-Updates automatisch wieder ein.
+Zum Aktualisieren einfach die neue Version entpacken und `install.cmd` erneut ausführen.
+
+## Bedienen
+
+- Einstellungen: Vivaldi-Einstellungen → **Glazzl**
+- Alles aus und wieder an: `Strg+Alt+Umschalt+K`
+- Einstellungen als Overlay: `Strg+Alt+Umschalt+V`
+- Entfernen: `uninstall.cmd`
+
+## Gut zu wissen
+
+- Getestet mit Vivaldi 8.3.4191.57 unter Windows 11. Ein größeres Vivaldi-Update kann einzelne Funktionen
+  brechen.
+- Der Mod ändert zwei Dateien im Vivaldi-Programmordner (`window.html`, `main.html`); die Originale werden
+  als `*.vk-orig` daneben gesichert.
+- Intern heißen Ordner, Dateien und Aufgabe noch `vivaldikit`.
+- Glazzl ist ein privates Projekt und gehört nicht zu Vivaldi Technologies.
+
+Aufbau, Abhängigkeiten und Entwicklung: [PROTOKOLL.md](PROTOKOLL.md) · Änderungen: [CHANGELOG.md](CHANGELOG.md)

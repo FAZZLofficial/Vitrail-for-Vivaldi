@@ -1,4 +1,4 @@
-# Glazzl-Protokoll (Version 1.0.0, von FAZZL)
+# Glazzl-Protokoll (Version 1.0.1, von FAZZL)
 
 Angezeigt wird „Glazzl“; Ordner, Speicher-Schlüssel, Aufgabe „VivaldiKit Repatch“ und Dateinamen heißen weiter `vivaldikit`.
 Name und Version stehen oben in `mod/core.js`.
@@ -13,11 +13,11 @@ Stand: 13.12.2026, getestet mit Vivaldi 8.3.4191.57 (Windows 11), in einer eigen
 | `mod/tabs.js` | Animation beim Öffnen und Schließen von Tabs |
 | `mod/page.js` | Ladezustand am Tab, Einblenden neuer Seiten, Position des Rechtsklicks (`VK.pointer`) |
 | `mod/start.js` | Startseite: Logo mit Schriftzug, Uhr, Datum, Begrüßung |
-| `mod/dropdown.js` | Vorschlagsliste blendet beim Schließen aus (Kopie der entfernten `.OmniDropdown`) |
+| `mod/dropdown.js` | Vorschlagsliste beim Schließen: Kopie klappt unter dem Feld weg, das Feld rundet sich ab |
 | `mod/downloads.js` | Download-Knopf neben der Adressleiste mit Glas-Karte |
 | `mod/menu.js` | Glas-Kontextmenü (im Fenster) |
 | `mod/main.js` | läuft in `main.html`, reicht Vivaldis Menüs an `menu.js` weiter |
-| `mod/settings.js` | Bereich „VivaldiKit“ in Vivaldis Einstellungen, Overlay (Strg+Alt+Umschalt+V) |
+| `mod/settings.js` | Bereich „Glazzl“ in Vivaldis Einstellungen, Overlay (Strg+Alt+Umschalt+V) |
 | `mod/vivaldikit.css` | alles Sichtbare: Fensterknöpfe, Tabs, Adressleiste, Popups, Paneele |
 | `scripts/install.ps1` / `uninstall.ps1` | in `window.html` einhängen bzw. wieder entfernen |
 | `scripts/test-instance.ps1` | getrenntes Vivaldi mit Testprofil und Debug-Port 9333 |
@@ -36,6 +36,13 @@ stündlich, Kopie in `%USERPROFILE%\VivaldiKit`) hängt den Mod dann wieder ein.
 
 1. In `mod\` ändern, `scripts\install.ps1` ausführen (aktualisiert auch die installierte Kopie).
 2. `scripts\test-instance.ps1` (Neustart der Testinstanz), dann mit `cdp.mjs` prüfen.
+
+### Neue Version veröffentlichen
+
+1. Version in `mod/core.js` und im Kopf von `mod/vivaldikit.css` anheben, `CHANGELOG.md` und `README.md` ergänzen.
+2. Committen, Tag `vX.Y.Z` setzen, `main` und den Tag pushen.
+3. Paket bauen und an das GitHub-Release hängen:
+   `git archive --format=zip --prefix=Glazzl-X.Y.Z/ -o Glazzl-X.Y.Z.zip vX.Y.Z mod scripts/install.ps1 scripts/uninstall.ps1 install.cmd uninstall.cmd README.md CHANGELOG.md docs`
 
 ## 4. Abhängigkeiten von Vivaldi (was ein Update brechen kann)
 
@@ -79,6 +86,9 @@ stündlich, Kopie in `%USERPROFILE%\VivaldiKit`) hängt den Mod dann wieder ein.
 - Menü braucht den Tastaturfokus, sonst gehen die Tasten an die Webseite.
 - Eine geklonte Oberfläche spielt ihre CSS-Aufklapp-Animation erneut ab (`.vk-closing` schaltet sie ab), und
   ans Ende gehängt liegt sie über dem Eingabefeld: an derselben Stelle zwischen den Geschwistern einfügen.
+- Maße der Vorschlagsliste über `offsetWidth/Height` nehmen: beim Aufklappen ist sie skaliert. Die Kopie
+  braucht diese Maße fest, weil ihr ohne die „offen“-Klasse des Felds andere Regeln gelten. Nichts darf über
+  das Feld laufen, sonst fährt es über die Symbole darin.
 - Klicks in Webseiten erreichen das Vivaldi-Dokument nicht; die Download-Karte fragt dafür `VK.pageClickedSince`.
 - Den Mod nie zweimal in dasselbe Fenster laden (die Settings-Instanzen räumen sich gegenseitig ab).
 

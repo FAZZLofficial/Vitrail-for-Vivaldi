@@ -2,13 +2,13 @@
 (() => {
   if (window.VK) return;
 
-  const NAME = "Glazzl", VERSION = "1.0.0", AUTHOR = "FAZZL";
+  const NAME = "Glazzl", VERSION = "1.0.1", AUTHOR = "FAZZL";
   const KEY = "vivaldikit";
   const defaults = {
     enabled: true,
     buttons: { style: "mac", gray: "neutral", icons: "hover", color: "#8B5CF6", size: 13, spacing: "normal", animate: true, side: "right", dim: false },
     tabs: { open: "spring", close: "grow", duration: 220, glide: true },
-    motion: { enabled: true, hover: true, pills: true, address: true, menus: true, panels: true, lift: false, glass: true, pagemenu: true, loading: true, pageopen: true, panelglass: true },
+    motion: { enabled: true, hover: true, pills: true, address: true, menus: true, panels: true, lift: false, glass: true, pagemenu: true, loading: true, pageopen: true, panelglass: true, menutint: "theme" },
     downloads: { button: true, popup: true },
     start: { center: true, logo: true, clock: true, date: true, greeting: false, seconds: false, calm: true },
   };
@@ -107,6 +107,7 @@
           glide: s.tabs.glide && VK.animations(),
           hover: m.hover, pills: m.pills, address: m.address, menus: m.menus, panels: m.panels, lift: m.lift, glass: m.glass, loading: m.loading,
           "start-center": st.center, "start-calm": st.calm, panelglass: m.panelglass,
+          menutint: m.menutint !== "theme" && m.menutint,
         };
         for (const [name, value] of Object.entries(attrs)) if (value !== false) root.setAttribute(`data-vk-${name}`, value === true ? "1" : value);
       }
