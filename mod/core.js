@@ -7,9 +7,9 @@
   const defaults = {
     enabled: true,
     language: "en",
-    buttons: { style: "mac", gray: "neutral", icons: "hover", color: "#8B5CF6", size: 13, spacing: "normal", animate: true, side: "right", dim: false },
-    tabs: { open: "spring", close: "grow", duration: 220 },
-    motion: { enabled: true, hover: true, pills: true, address: true, menus: true, panels: true, lift: false, glass: true, pagemenu: true, loading: true, pageopen: true, panelglass: true, menutint: "theme" },
+    buttons: { style: "mac", gray: "neutral", icons: "never", color: "#8B5CF6", size: 13, spacing: "normal", animate: true, side: "right", dim: true },
+    tabs: { open: "grow", close: "grow", duration: 220 },
+    motion: { enabled: true, hover: true, pills: true, address: true, menus: true, panels: true, lift: true, glass: true, pagemenu: true, loading: true, pageopen: true, panelglass: true, menutint: "dark" },
     downloads: { button: true, popup: true },
     start: { center: true, logo: true, clock: true, date: true, greeting: false, seconds: false, calm: true },
   };

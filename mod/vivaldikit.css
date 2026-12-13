@@ -89,7 +89,9 @@ html[data-vk-side="left"][data-vk-style="windows"] { --vk-group: 140px; }
 
 /* ---------------- tabs */
 
-.tab-strip .tab-position.vk-ghost { pointer-events: none; transition: none !important; z-index: 0 !important; }
+.tab-strip .tab-position.vk-ghost { pointer-events: none; transition: none !important; z-index: 60 !important; }
+/* solid, or its title mixes with the neighbour underneath */
+#browser#browser .tab-strip .tab-position.vk-ghost .tab { background: color-mix(in srgb, var(--colorFg) 16%, var(--colorBg)) !important; border-radius: 10px; box-shadow: 0 4px 14px rgb(0 0 0 / .35); }
 
 html[data-vk-pills] #browser#browser .tab-position .tab { border-radius: 10px; }
 /* Vivaldi outlines dark icons on the light active tab with four hard white shadows; show the icon as it is */
@@ -325,13 +327,12 @@ html[data-vk-menutint="dark"] .vk-menu { --colorFg: #fff; --colorBg: #1c1c1e; --
 html[data-vk-menutint="light"] .vk-menu { --colorFg: #1c1c1e; --colorBg: #fff; --colorHighlightBg: rgb(0 0 0 / .1); --colorHighlightFg: #000; background: rgb(255 255 255 / .58); }
 
 /* ---------------- settings page */
-.vk-tabdemo { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; max-width: 420px; }
-.vk-demo-strip { flex-basis: 100%; display: flex; gap: 4px; padding: 6px; overflow: hidden; border-radius: 12px; background: var(--colorBgDark, var(--colorBg)); }
+.vk-tabdemo { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--colorFg) 5%, transparent); }
+.vk-demo-strip { flex-basis: 100%; display: flex; gap: 4px; padding: 6px; overflow: hidden; border-radius: 12px; background: var(--colorBg); }
 .vk-demo-tab { flex: 1; min-width: 0; }
 .vk-demo-tab .tab-wrapper { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 10px; background: color-mix(in srgb, var(--colorFg) 10%, transparent); }
 .vk-demo-new .tab-wrapper { background: var(--colorHighlightBg); color: var(--colorHighlightFg); }
 .vk-demo-tab i { width: 12px; height: 12px; border-radius: 4px; background: currentColor; opacity: .6; }
-
 .vivaldi-settings .settings-content.vk-active > :not(.vk-panel) { display: none !important; }
 .vivaldi-settings.vk-active-view .settings-navigation .tree-item:not(.vk-nav) .tree-row-selected,
 .vivaldi-settings.vk-active-view .settings-navigation .tree-item:not(.vk-nav) .category-selected { background: transparent; color: inherit; }
@@ -340,14 +341,41 @@ html[data-vk-menutint="light"] .vk-menu { --colorFg: #1c1c1e; --colorBg: #fff; -
 .vivaldi-settings.vk-active-view .settings-navigation .vk-nav .button-category { background: var(--colorHighlightBg); color: var(--colorHighlightFg); border-radius: var(--radiusHalf); }
 .vk-nav-icon { display: inline-block; width: 12px; height: 12px; margin: 0 9px 0 3px; border-radius: 50%; background: linear-gradient(135deg, #ff5f57, #febc2e 50%, #28c840); }
 
-.vk-panel .vk-row label { display: flex; align-items: center; gap: 12px; }
-.vivaldi-settings .vk-panel .vk-row label > span, .vk-overlay .vk-panel .vk-row label > span { flex: none; width: 110px; white-space: nowrap; }
-.vk-panel .vk-row select, .vk-panel .vk-row input[type="range"] { flex: 0 1 260px; }
-.vk-panel .vk-row select { min-width: 190px; }
-.vk-panel .vk-row output { min-width: 56px; opacity: .7; }
-.vk-panel .vk-row input[type="color"] { width: 48px; height: 28px; padding: 2px; }
-.vk-panel .vk-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
+.vk-panel { box-sizing: border-box; width: 100%; max-width: 700px; margin: 0 auto; padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px; font-size: 13px; line-height: 1.4; }
+.vk-head { display: flex; align-items: center; gap: 12px; }
+.vk-logo { flex: none; width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #ff5f57, #febc2e 48%, #28c840); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35); }
+.vk-title { flex: 1; display: flex; flex-direction: column; }
+.vk-title strong { font-size: 19px; }
+.vk-title small { opacity: .6; }
+.vk-tabs { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--colorFg) 7%, var(--colorBg)); }
+.vk-tabs button { flex: 1 0 auto; height: 30px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--colorFg); font: inherit; }
+.vk-tabs button:hover { background: color-mix(in srgb, var(--colorFg) 9%, transparent); }
+.vk-tabs button[aria-selected="true"] { background: var(--colorHighlightBg); color: var(--colorHighlightFg); font-weight: 600; }
+html[data-vk-anim] .vk-tabs button { transition: background-color .15s ease; }
+.vk-page { display: flex; flex-direction: column; gap: 12px; }
+html[data-vk-anim] .vk-page { animation: vk-rise .25s cubic-bezier(.16,1,.3,1); }
+.vk-card { padding: 4px 16px 6px; border: 1px solid color-mix(in srgb, var(--colorFg) 11%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--colorFg) 4%, transparent); }
+.vk-card h3 { margin: 10px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
+.vk-panel .vk-field { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 42px; margin: 0; padding: 5px 0; border-top: 1px solid color-mix(in srgb, var(--colorFg) 8%, transparent); }
+.vk-panel .vk-card h3 + .vk-field { border-top: 0; }
+.vk-label { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.vk-label small { opacity: .6; font-size: 11.5px; }
+.vk-panel select { flex: none; width: 230px; max-width: 55%; margin: 0; }
+.vk-head select { width: 120px; }
+.vk-range { flex: none; display: flex; align-items: center; gap: 10px; width: 230px; max-width: 55%; }
+.vk-range input { flex: 1; min-width: 0; margin: 0; }
+.vk-range output { width: 52px; text-align: right; opacity: .7; }
+.vk-panel input[type="color"] { flex: none; width: 48px; height: 28px; margin: 0; padding: 2px; }
+/* the knob is a background image: Vivaldi's own checkbox styles reach into ::before and ::after */
+.vk-panel input[type="checkbox"].vk-switch { flex: none; width: 38px !important; height: 22px !important; min-width: 38px; margin: 0; padding: 0; appearance: none !important; border: 0 !important; border-radius: 11px !important; box-shadow: none !important; background: radial-gradient(circle closest-side, #fff 92%, transparent) left 3px center / 16px 16px no-repeat, color-mix(in srgb, var(--colorFg) 24%, transparent) !important; }
+.vk-panel input[type="checkbox"].vk-switch:checked { background: radial-gradient(circle closest-side, #fff 92%, transparent) right 3px center / 16px 16px no-repeat, var(--colorHighlightBg) !important; }
+.vk-panel input[type="checkbox"].vk-switch::before, .vk-panel input[type="checkbox"].vk-switch::after { display: none !important; }
+.vk-panel input[type="checkbox"].vk-switch:focus-visible { outline: 2px solid var(--colorHighlightBg); outline-offset: 2px; }
+html[data-vk-anim] .vk-panel input[type="checkbox"].vk-switch { transition: background-position .2s cubic-bezier(.3,1.3,.5,1), background-color .18s ease; }
+.vk-stage { display: flex; justify-content: center; align-items: center; min-height: 74px; border-radius: 14px; background: color-mix(in srgb, var(--colorFg) 5%, transparent); }
+.vk-hint { margin: 8px 0; opacity: .75; }
+.vk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.vk-notice:empty { display: none; }
 .vk-preview { display: inline-flex; align-items: stretch; height: 46px; padding: 0 var(--vk-pad, 8px); border-radius: var(--radius);
   background: radial-gradient(circle at 20% 30%, #ff6b9a88, transparent 55%), radial-gradient(circle at 75% 70%, #4aa8ff88, transparent 55%), var(--colorBg);
   box-shadow: inset 0 0 0 1px var(--colorBorder); }
@@ -356,7 +384,7 @@ html[data-vk-menutint="light"] .vk-menu { --colorFg: #1c1c1e; --colorBg: #fff; -
 html:is([data-vk-style="windows"], :not([data-vk-on])) .vk-preview { display: none; }
 .vk-panel [hidden] { display: none !important; }
 
-dialog.vk-overlay { width: min(720px, 92vw); max-height: 86vh; overflow: auto; padding: 20px 26px; border: 1px solid var(--colorBorder); border-radius: 14px; background: var(--colorBg); color: var(--colorFg); box-shadow: 0 24px 80px rgb(0 0 0 / .5); }
+dialog.vk-overlay { width: min(720px, 92vw); max-height: 86vh; overflow: auto; padding: 0 0 4px; border: 1px solid var(--colorBorder); border-radius: 14px; background: var(--colorBg); color: var(--colorFg); box-shadow: 0 24px 80px rgb(0 0 0 / .5); }
 dialog.vk-overlay::backdrop { background: rgb(0 0 0 / .45); }
-dialog.vk-overlay .vk-close { float: right; }
+dialog.vk-overlay .vk-close { display: block; margin: 12px 20px 0 auto; }
 html[data-vk-anim] dialog.vk-overlay[open] { animation: vk-pop .2s cubic-bezier(.2,.9,.3,1.2); }

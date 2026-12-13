@@ -5,6 +5,9 @@
 - English and German; English is the default, the language is the first entry on the settings page
 - The Fazzl theme comes with the mod, and the installer asks whether to activate it
 - German README
+- Fixed: the closing tab animation was hidden behind the neighbouring tabs
+- Redesigned settings page: header, one tab per area, cards and switches; nothing overlaps in the settings window any more
+- New defaults: macOS buttons without symbols that turn gray in inactive windows, unfolding tabs, tab lift on hover, dark clear glass
 - Export and import use the Windows file dialogs, so settings can be saved to and loaded from any folder
 
 ## 1.1.0 (2026-12-13)

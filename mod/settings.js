@@ -14,21 +14,16 @@
   const t = (text, values) => VK.t(text, values);
   const get = (path) => path.split(".").reduce((o, k) => o[k], VK.settings);
 
+  // Own markup throughout: Vivaldi's settings classes squeeze rows into columns that overlap.
+  const field = (label, control, info, extra = "") => el("label", { className: `vk-field ${extra}` },
+    el("span", { className: "vk-label" }, el("span", {}, t(label)), ...(info ? [el("small", {}, t(info))] : [])), control);
   const select = (label, path, options) =>
-    el("div", { className: "setting-single vk-row" }, el("label", {}, el("span", {}, t(label)),
-      el("select", { "data-vk-key": path }, ...options.map(([value, text]) => el("option", { value }, t(text))))));
-  const check = (label, path, info) => {
-    const row = el("div", { className: "setting-single" }, el("label", {}, el("input", { type: "checkbox", "data-vk-key": path }), el("span", {}, t(label))));
-    if (info) row.append(el("p", { className: "info" }, t(info)));
-    return row;
-  };
-  const range = (label, path, min, max, step, unit) =>
-    el("div", { className: "setting-single vk-row" }, el("label", {}, el("span", {}, t(label)),
-      el("input", { type: "range", min, max, step, "data-vk-key": path }), el("output", { "data-vk-unit": unit, "data-vk-for": path })));
-  const color = (label, path) =>
-    el("div", { className: "setting-single vk-row" }, el("label", {}, el("span", {}, t(label)), el("input", { type: "color", "data-vk-key": path })));
-  const group = (title, ...rows) => el("div", { className: "setting-group" }, el("h3", {}, t(title)), ...rows);
-  const section = (title, ...groups) => el("section", { className: "setting-section" }, el("div", {}, el("div", {}, el("h2", {}, t(title))), ...groups));
+    field(label, el("select", { "data-vk-key": path }, ...options.map(([value, text]) => el("option", { value }, t(text)))));
+  const check = (label, path, info) => field(label, el("input", { type: "checkbox", className: "vk-switch", "data-vk-key": path }), info);
+  const range = (label, path, min, max, step, unit) => field(label, el("span", { className: "vk-range" },
+    el("input", { type: "range", min, max, step, "data-vk-key": path }), el("output", { "data-vk-unit": unit, "data-vk-for": path })));
+  const color = (label, path) => field(label, el("input", { type: "color", "data-vk-key": path }));
+  const card = (title, ...rows) => el("section", { className: "vk-card" }, el("h3", {}, t(title)), ...rows);
 
   const OPEN = [["spring", "Spring"], ["grow", "Unfold"], ["pop", "Pop up"], ["slide", "Slide up"], ["fade", "Fade in"], ["none", "Off"]];
   const CLOSE = [["spring", "Spring away"], ["grow", "Shrink"], ["pop", "Burst"], ["slide", "Dive"], ["fade", "Fade out"], ["none", "Off"]];
@@ -55,8 +50,8 @@
   }
 
   function preview() {
-    return el("div", { className: "vk-preview", "aria-hidden": "true" },
-      ...["window-minimize", "window-maximize", "window-close"].map((c) => el("button", { className: c, type: "button", tabIndex: -1 })));
+    return el("div", { className: "vk-stage" }, el("div", { className: "vk-preview", "aria-hidden": "true" },
+      ...["window-minimize", "window-maximize", "window-close"].map((c) => el("button", { className: c, type: "button", tabIndex: -1 }))));
   }
 
   const FILES = () => ({ types: [{ description: t("FazzlKit settings"), accept: { "application/json": [".json"] } }] });
@@ -101,12 +96,12 @@
 
   function actions() {
     const button = (value, onclick) => el("input", { type: "button", value, onclick });
-    return el("div", { className: "setting-single" },
+    return el("div", {},
       el("div", { className: "vk-actions" },
         button(t("Export …"), exportSettings),
         button(t("Import …"), importSettings),
         button(t("Reset"), () => { say(""); VK.replace(VK.defaults); })),
-      el("p", { className: "info vk-notice", role: "status" }, notice));
+      el("p", { className: "vk-notice", role: "status" }, notice));
   }
 
   const relevant = {
@@ -117,72 +112,112 @@
   function sync(panel) {
     const style = VK.settings.buttons.style;
     for (const input of panel.querySelectorAll('[data-vk-key^="buttons."]:not([data-vk-key="buttons.style"])'))
-      input.closest(".setting-single").hidden = style === "windows" || !(relevant[input.dataset.vkKey]?.(style) ?? true);
+      input.closest(".vk-field").hidden = style === "windows" || !(relevant[input.dataset.vkKey]?.(style) ?? true);
     for (const input of panel.querySelectorAll("[data-vk-key]")) {
       const value = get(input.dataset.vkKey);
       if (input.type === "checkbox") input.checked = value;
       else if (input !== document.activeElement) input.value = value;
     }
+    for (const box of panel.querySelectorAll(".vk-card")) {
+      const fields = box.querySelectorAll(".vk-field");
+      box.hidden = fields.length > 0 && [...fields].every((row) => row.hidden);
+    }
     for (const out of panel.querySelectorAll("[data-vk-for]")) out.textContent = `${get(out.dataset.vkFor)} ${out.dataset.vkUnit}`;
   }
 
-  function buildPanel() {
-    const panel = el("div", { className: "vk-panel", "data-vk-lang": VK.settings.language },
-      el("div", { className: "setting-group" }, select("Language / Sprache", "language", [["en", "English"], ["de", "Deutsch"]])),
-      section("Window buttons",
-        el("div", { className: "setting-group" }, preview()),
-        group("Look",
+  let page = "buttons"; // which tab of our page is open
+
+  function pages() {
+    return [
+      ["buttons", "Window buttons", [
+        preview(),
+        card("Look",
           select("Style", "buttons.style", [["windows", "Vivaldi (default)"], ["mac", "macOS colours"], ["gray", "Gray"], ["gray-mac", "Gray, macOS on hover"], ["gray-custom", "Gray, own colour on hover"], ["custom", "Own colour"], ["glass", "Glass"], ["glass-mac", "Glass, macOS colours"]]),
           select("Gray tone", "buttons.gray", [["neutral", "Neutral"], ["light", "Light"], ["dark", "Dark"], ["black", "Almost black"], ["violet", "Violet gray"], ["theme", "From the theme"]]),
           color("Own colour", "buttons.color"),
           select("Symbols", "buttons.icons", [["hover", "On hover"], ["always", "Always"], ["never", "Never"]])),
-        group("Layout",
+        card("Layout",
           range("Size", "buttons.size", 11, 20, 1, "px"),
           select("Spacing", "buttons.spacing", [["normal", "Normal"], ["tight", "Tight, like macOS"]]),
           select("Side", "buttons.side", [["right", "Right"], ["left", "Left (macOS order)"]]),
           check("Animated", "buttons.animate"),
-          check("Gray while the window is inactive", "buttons.dim"))),
-      section("Start page",
-        group("Show",
+          check("Gray while the window is inactive", "buttons.dim")),
+      ]],
+      ["tabs", "Tabs", [
+        tabDemo(),
+        card("Opening and closing",
+          select("New tab", "tabs.open", OPEN),
+          select("Close tab", "tabs.close", CLOSE),
+          range("Speed (duration)", "tabs.duration", 120, 400, 20, "ms")),
+        card("Look",
+          check("Round tabs with a soft transition", "motion.pills"),
+          check("Tab lifts on hover", "motion.lift")),
+      ]],
+      ["start", "Start page", [
+        card("Show",
           check("Vivaldi logo with wordmark", "start.logo"),
           check("Time", "start.clock"),
           check("Seconds", "start.seconds"),
           check("Date", "start.date"),
           check("Greeting", "start.greeting")),
-        group("Layout",
+        card("Layout",
           check("Everything centred", "start.center"),
-          check("Calm", "start.calm", "Hides the “+ Bookmark” and “+ Widget” buttons (right-click a tile to add a shortcut); the gear shows up when the pointer comes near."))),
-      section("Downloads",
-        group("Button next to the address field",
-          check("Show download button", "downloads.button"),
-          check("Open briefly for a new download", "downloads.popup"))),
-      section("Tabs",
-        group("Opening and closing",
-          select("New tab", "tabs.open", OPEN),
-          select("Close tab", "tabs.close", CLOSE),
-          range("Speed (duration)", "tabs.duration", 120, 400, 20, "ms"),
-          tabDemo())),
-      section("Interface",
-        group("Animations",
-          check("Animations on", "motion.enabled", "The Windows setting to reduce animations takes priority."),
-          check("Soft buttons with a press effect", "motion.hover"),
-          check("Round tabs with a soft transition", "motion.pills"),
-          check("Tab lifts on hover", "motion.lift"),
-          check("Glowing address field while typing", "motion.address"),
-          check("Animate menus and popups", "motion.menus"),
-          check("Open the side panel softly", "motion.panels"),
-          check("Glass side panels", "motion.panelglass", "Bookmarks, downloads, history, notes and translate are half transparent.")),
-        group("Pages and menus",
-          check("Glowing loading indicator", "motion.loading"),
-          check("Fade in pages when they open", "motion.pageopen"),
+          check("Calm", "start.calm", "Hides the “+ Bookmark” and “+ Widget” buttons (right-click a tile to add a shortcut); the gear shows up when the pointer comes near.")),
+      ]],
+      ["menus", "Menus & glass", [
+        card("Menus",
           check("Glass context menu", "motion.glass", "For Vivaldi's menus (logo, tabs, bars, bookmarks)."),
           check("Glass menu on web pages and in text fields too", "motion.pagemenu", "Extensions, spelling and rare entries are under “More options”."),
-          select("Kind of glass", "motion.menutint", [["theme", "Theme colours"], ["dark", "Clear glass, dark"], ["light", "Clear glass, light"]]))),
-      section(VK.name,
-        group("General",
-          check(t("{name} on", { name: VK.name }), "enabled", "Emergency switch anywhere in Vivaldi's interface: Ctrl+Alt+Shift+K."),
-          actions(),
-          el("p", { className: "info" }, `${VK.name} ${VK.version} · ${t("by")} ${VK.author}`))));
+          select("Kind of glass", "motion.menutint", [["theme", "Theme colours"], ["dark", "Clear glass, dark"], ["light", "Clear glass, light"]])),
+        card("Surfaces",
+          check("Glass side panels", "motion.panelglass", "Bookmarks, downloads, history, notes and translate are half transparent.")),
+      ]],
+      ["motion", "Animations", [
+        card("Animations",
+          check("Animations on", "motion.enabled", "The Windows setting to reduce animations takes priority."),
+          check("Animate menus and popups", "motion.menus"),
+          check("Fade in pages when they open", "motion.pageopen"),
+          check("Glowing loading indicator", "motion.loading"),
+          check("Glowing address field while typing", "motion.address"),
+          check("Soft buttons with a press effect", "motion.hover"),
+          check("Open the side panel softly", "motion.panels")),
+      ]],
+      ["downloads", "Downloads", [
+        card("Button next to the address field",
+          check("Show download button", "downloads.button"),
+          check("Open briefly for a new download", "downloads.popup")),
+      ]],
+      ["backup", "Backup", [
+        card("Settings file",
+          el("p", { className: "vk-hint" }, t("Save your settings to any folder, or load them again.")),
+          actions()),
+        card("Help",
+          el("p", { className: "vk-hint" }, t("Everything off and on again: Ctrl+Alt+Shift+K."))),
+      ]],
+    ];
+  }
+
+  function buildPanel() {
+    const panel = el("div", { className: "vk-panel", "data-vk-lang": VK.settings.language });
+    const head = el("header", { className: "vk-head" },
+      el("span", { className: "vk-logo", "aria-hidden": "true" }),
+      el("div", { className: "vk-title" }, el("strong", {}, VK.name), el("small", {}, `${VK.version} · ${t("by")} ${VK.author}`)),
+      el("select", { "data-vk-key": "language", title: "Language / Sprache", "aria-label": "Language / Sprache" },
+        el("option", { value: "en" }, "English"), el("option", { value: "de" }, "Deutsch")),
+      el("input", { type: "checkbox", className: "vk-switch", "data-vk-key": "enabled", title: t("{name} on", { name: VK.name }), "aria-label": t("{name} on", { name: VK.name }) }));
+    const tabs = el("nav", { className: "vk-tabs", role: "tablist" });
+    const body = el("div", { className: "vk-body" });
+    const show = (id) => {
+      page = id;
+      for (const tab of tabs.children) tab.setAttribute("aria-selected", tab.dataset.page === id);
+      for (const view of body.children) view.hidden = view.dataset.page !== id;
+    };
+    for (const [id, title, content] of pages()) {
+      tabs.append(el("button", { type: "button", role: "tab", "data-page": id, onclick: () => show(id) }, t(title)));
+      body.append(el("div", { className: "vk-page", "data-page": id }, ...content));
+    }
+    panel.append(head, tabs, body);
+    show(page);
 
     panel.addEventListener("input", (event) => {
       const input = event.target.closest("[data-vk-key]");

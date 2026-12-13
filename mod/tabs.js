@@ -20,7 +20,7 @@
   const smooth = "cubic-bezier(.16,1,.3,1)";
   const overshoot = "cubic-bezier(.34,1.56,.64,1)";
 
-  // per style: where it comes from or goes to, pivot, and how the opening moves
+  // per style: where an opening tab comes from, its pivot, and how it moves
   const styles = (vertical) => ({
     spring: { off: vertical ? "translateX(-40px) scale(.7)" : "translateY(26px) scale(.6)", origin: "center bottom", easing: spring, length: 2.6 },
     grow: { off: vertical ? "scale(.9,.2)" : "scale(.2,.75)", origin: vertical ? "center top" : "left center", easing: smooth, length: 1.8 },
@@ -29,20 +29,28 @@
     fade: { off: "none", origin: "center", easing: "ease-in-out", length: 1.6 },
   });
 
+  // per style: where a closing tab goes. It lies on top of the neighbour that is already sliding in.
+  const exits = (vertical) => ({
+    spring: { to: vertical ? "translateX(-70%) scale(.6)" : "translateY(95%) scale(.6) rotate(5deg)", origin: "center" },
+    grow: { to: vertical ? "scale(1,0)" : "scale(0,.8)", origin: vertical ? "center top" : "left center" },
+    pop: { to: "scale(1.3)", origin: "center" },
+    slide: { to: vertical ? "translateX(-105%)" : "translateY(115%)", origin: "center" },
+    fade: { to: "none", origin: "center" },
+  });
+
   const isVertical = (node) => !!node.closest("#tabs-tabbar-container.left, #tabs-tabbar-container.right");
 
   function play(node, name, leaving, vertical = isVertical(node)) {
     const wrapper = node.querySelector(".tab-wrapper") ?? node;
-    const style = styles(vertical)[name];
+    const style = (leaving ? exits : styles)(vertical)[name];
     if (!style) return null;
     const time = VK.settings.tabs.duration;
     wrapper.style.transformOrigin = style.origin;
-    const shown = { opacity: 1, transform: "none" };
-    const hidden = { opacity: 0, transform: style.off };
     if (leaving) {
-      // out of the way at once: Vivaldi is already sliding the neighbour into this place
-      const half = name === "fade" ? { opacity: .45 } : { opacity: .6, offset: .45 };
-      return wrapper.animate([shown, half, hidden], { duration: time * 1.15, easing: "cubic-bezier(.3,.4,.4,1)", fill: "forwards" });
+      // stays readable for the first half, so the eye can follow it out
+      return wrapper.animate(
+        [{ opacity: 1, transform: "none" }, { opacity: .8, offset: .45 }, { opacity: 0, transform: style.to }],
+        { duration: time * 1.25, easing: "cubic-bezier(.3,.4,.35,1)", fill: "forwards" });
     }
     wrapper.animate([{ opacity: 0 }, { opacity: 1 }], { duration: time * (name === "fade" ? 1.6 : .9), easing: "ease-out" });
     return wrapper.animate([{ transform: style.off }, { transform: "none" }], { duration: time * style.length, easing: style.easing });
@@ -68,10 +76,19 @@
     setTimeout(() => copy.remove(), VK.settings.tabs.duration + 300); // hidden windows pause animations
   }
 
+  // Vivaldi may drop the element before or after the tab is really gone, depending on how it was closed.
+  const pending = new Map(); // tab id -> the element that just disappeared
+  chrome.tabs.onRemoved.addListener((id) => {
+    const gone = pending.get(id);
+    pending.delete(id);
+    if (gone) ghost(...gone);
+  });
+
   VK.onDom((records) => {
     for (const record of records) {
       for (const node of tabNodes(record.addedNodes)) {
         const id = tabId(node);
+        pending.delete(id); // only moved
         if (!id || seen.has(id)) continue;
         seen.add(id);
         if (VK.animations() && Date.now() - born > 3000) play(node, VK.settings.tabs.open, false);
@@ -80,9 +97,10 @@
       for (const node of tabNodes(record.removedNodes)) {
         const id = tabId(node);
         if (!id || VK.settings.tabs.close === "none" || Date.now() - born < 3000) continue;
-        // Moved, hibernated or hidden with a workspace: the tab still exists. Only a closed one gets a ghost.
+        pending.set(id, [node, record.target]);
+        setTimeout(() => pending.delete(id), 500); // still there: hibernated or hidden with a workspace
         chrome.tabs.get(id, () => {
-          if (chrome.runtime.lastError) ghost(node, record.target);
+          if (chrome.runtime.lastError && pending.delete(id)) ghost(node, record.target);
         });
       }
     }
