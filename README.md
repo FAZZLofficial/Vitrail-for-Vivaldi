@@ -12,12 +12,16 @@
   <img src="https://img.shields.io/badge/version-1.4.0-8b5cf6" alt="Version 1.4.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2f6bff" alt="Windows">
   <img src="https://img.shields.io/badge/Vivaldi-8.3-ef3939" alt="Vivaldi 8.3">
-  <img src="https://img.shields.io/badge/language-EN%20%7C%20DE-14b8a6" alt="English and German">
+  <img src="https://img.shields.io/badge/language-EN%20%7C%20DE%20%7C%20FR%20%7C%20ES%20%7C%20IT%20%7C%20PT-14b8a6" alt="Six languages">
   <img src="https://img.shields.io/github/downloads/FAZZLofficial/Vitrail-for-Vivaldi/total" alt="Release downloads">
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.de.md">Deutsch</a>
+  <b>English</b> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português</a>
+</p>
+
+<p align="center">
+  <a href="https://www.fazzl.dev"><b>fazzl.dev</b></a> · <a href="https://www.fazzl.dev/docs"><b>Documentation</b></a>
 </p>
 
 ![Start page with the Vitrail theme](docs/start-page.png)
@@ -55,13 +59,13 @@ A new **Vitrail** entry in Vivaldi's settings, with a tab per area and a live pr
 | **Window buttons** | macOS, gray, own colour or glass; size, spacing, side; gray while the window is inactive |
 | **Context menu** | Glass, in the browser, on web pages and in text fields; theme colours or neutral clear glass |
 | **Animations** | Opening and closing tabs, loading indicator, new pages, menus, suggestions, side panel |
-| **Start page** | Logo, clock, date and greeting, all centred, calm mode, new shortcut via right click |
+| **Start page** | Logo, clock (24 or 12 hour), date and greeting with your name, all centred, calm mode, new shortcut via right click |
 | **Downloads** | Vivaldi's own download button with a card, progress ring and check mark |
 | **Side bar** | Glass bar and popups, gliding marker, slim scrollbars, hover effects |
 | **Vivaldi settings** | Vivaldi's own settings pages with cards, switches and a glass sidebar |
 | **Vitrail theme** | Dark blue theme with its own background, installed with the mod |
 | **Backup** | Export and import your settings as a file, in any folder |
-| **Languages** | English (default) and German |
+| **Languages** | English (default), German, French, Spanish, Italian and Portuguese (Brazil) |
 
 ## Install
 
@@ -103,4 +107,4 @@ Vitrail requires a separate installation of the Vivaldi browser. The package con
 
 FAZZL's [Personal Use License](LICENSE) covers Vitrail material that FAZZL has the right to license. Vivaldi trademarks and other third-party material remain subject to their own terms. Vivaldi software is covered by the [Vivaldi End User License Agreement](https://vivaldi.com/privacy/vivaldi-end-user-license-agreement/).
 
-[How it works and development](DEVELOPMENT.md) · [Changelog](CHANGELOG.md)
+[How it works and development](DEVELOPMENT.md) · [Changelog](CHANGELOG.md) · [Website](https://www.fazzl.dev) · [Docs](https://www.fazzl.dev/docs) · [Imprint](https://www.fazzl.dev/imprint) · [Privacy](https://www.fazzl.dev/privacy)

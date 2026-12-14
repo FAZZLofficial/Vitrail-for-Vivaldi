@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New languages: French, Spanish, Italian and Portuguese (Brazil), also for the README.
+- Start page: your name below the greeting, and a 12 or 24 hour clock.
+- README links to fazzl.dev, the docs, the imprint and the privacy notice.
 - Fixed: in the settings window, "GitHub repository", "License" and "Release notes" seemed to do nothing on the first click; the tab opened inside the settings window.
 
 ## 1.4.0 (2026-12-14)

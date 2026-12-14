@@ -12,12 +12,16 @@
   <img src="https://img.shields.io/badge/version-1.4.0-8b5cf6" alt="Version 1.4.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2f6bff" alt="Windows">
   <img src="https://img.shields.io/badge/Vivaldi-8.3-ef3939" alt="Vivaldi 8.3">
-  <img src="https://img.shields.io/badge/language-EN%20%7C%20DE-14b8a6" alt="Englisch und Deutsch">
+  <img src="https://img.shields.io/badge/language-EN%20%7C%20DE%20%7C%20FR%20%7C%20ES%20%7C%20IT%20%7C%20PT-14b8a6" alt="Sechs Sprachen">
   <img src="https://img.shields.io/github/downloads/FAZZLofficial/Vitrail-for-Vivaldi/total" alt="Release-Downloads">
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>Deutsch</b>
+  <a href="README.md">English</a> · <b>Deutsch</b> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português</a>
+</p>
+
+<p align="center">
+  <a href="https://www.fazzl.dev"><b>fazzl.dev</b></a> · <a href="https://www.fazzl.dev/docs"><b>Dokumentation</b></a>
 </p>
 
 ![Startseite mit dem Vitrail-Theme](docs/start-page.png)
@@ -55,13 +59,13 @@ Ein neuer Eintrag **Vitrail** in Vivaldis Einstellungen, mit einem Reiter je Ber
 | **Fensterknöpfe** | macOS, Grau, eigene Farbe oder Glas; Größe, Abstand, Seite; grau, wenn das Fenster inaktiv ist |
 | **Kontextmenü** | Glas, im Browser, auf Webseiten und in Textfeldern; Theme-Farben oder neutrales Klarglas |
 | **Animationen** | Tabs öffnen und schließen, Ladeanzeige, neue Seiten, Menüs, Suchvorschläge, Seitenpaneel |
-| **Startseite** | Logo, Uhr, Datum und Begrüßung, alles mittig, ruhiger Modus, neue Verknüpfung per Rechtsklick |
+| **Startseite** | Logo, Uhr (24 oder 12 Stunden), Datum und Begrüßung mit deinem Namen, alles mittig, ruhiger Modus, neue Verknüpfung per Rechtsklick |
 | **Downloads** | Vivaldis eigener Download-Knopf mit Karte, Fortschrittsring und Haken |
 | **Seitenleiste** | Glas-Leiste und Glas-Popups, gleitende Markierung, schmale Scrollbalken, Hover-Effekte |
 | **Vivaldi-Einstellungen** | Vivaldis eigene Einstellungsseiten mit Karten, Schaltern und Glas-Seitenleiste |
 | **Vitrail-Theme** | dunkelblaues Theme mit eigenem Hintergrund, wird mit dem Mod installiert |
 | **Sicherung** | Einstellungen als Datei exportieren und importieren, in jedem Ordner |
-| **Sprachen** | Englisch (Standard) und Deutsch |
+| **Sprachen** | Englisch (Standard), Deutsch, Französisch, Spanisch, Italienisch und Portugiesisch (Brasilien) |
 
 ## Installieren
 
@@ -103,4 +107,4 @@ Vitrail benötigt eine separate Installation des Vivaldi-Browsers. Das Paket ent
 
 Die [Lizenz zur persönlichen Nutzung](LICENSE) gilt für die Vitrail-Inhalte, für die FAZZL Nutzungsrechte vergeben darf. Für Vivaldi-Marken und andere Inhalte Dritter gelten die jeweiligen Bedingungen. Für die Nutzung des Browsers gilt die [Lizenzvereinbarung von Vivaldi](https://vivaldi.com/privacy/vivaldi-end-user-license-agreement/).
 
-[Aufbau und Entwicklung](DEVELOPMENT.md) · [Änderungen](CHANGELOG.md)
+[Aufbau und Entwicklung](DEVELOPMENT.md) · [Änderungen](CHANGELOG.md) · [Website](https://www.fazzl.dev) · [Docs](https://www.fazzl.dev/docs) · [Impressum](https://www.fazzl.dev/imprint) · [Datenschutz](https://www.fazzl.dev/privacy)

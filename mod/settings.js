@@ -158,8 +158,11 @@
           check("Vivaldi logo with wordmark", "start.logo"),
           check("Time", "start.clock"),
           check("Seconds", "start.seconds"),
+          select("Time format", "start.hours", [["24", "24-hour"], ["12", "12-hour (AM/PM)"]]),
           check("Date", "start.date"),
-          check("Greeting", "start.greeting")),
+          check("Greeting", "start.greeting"),
+          field("Your name", el("input", { type: "text", maxLength: 40, spellcheck: false, autocomplete: "off", "data-vk-key": "start.name" }),
+            "Shown below the greeting. Needs “Greeting” switched on; leave empty for none.")),
         card("Layout",
           check("Everything centred", "start.center"),
           check("Calm", "start.calm", "Hides the “+ Bookmark” and “+ Widget” buttons (right-click a tile to add a shortcut); the gear shows up when the pointer comes near.")),
@@ -217,8 +220,8 @@
     const head = el("header", { className: "vk-head" },
       el("span", { className: "vk-logo", "aria-hidden": "true" }),
       el("div", { className: "vk-title" }, el("strong", {}, VK.name), el("small", {}, `${VK.version} · ${t("by")} ${VK.author}`)),
-      el("select", { "data-vk-key": "language", title: "Language / Sprache", "aria-label": "Language / Sprache" },
-        el("option", { value: "en" }, "English"), el("option", { value: "de" }, "Deutsch")),
+      el("select", { "data-vk-key": "language", title: "Language", "aria-label": "Language" },
+        ...VK.languages.map(([value, name]) => el("option", { value }, name))),
       el("input", { type: "checkbox", className: "vk-switch", "data-vk-key": "enabled", title: t("{name} on", { name: VK.name }), "aria-label": t("{name} on", { name: VK.name }) }));
     const tabs = el("nav", { className: "vk-tabs", role: "tablist" });
     const body = el("div", { className: "vk-body" });

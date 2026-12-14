@@ -12,7 +12,7 @@
     motion: { enabled: true, hover: true, pills: true, address: true, menus: true, panels: true, lift: true, glass: true, pagemenu: true, loading: true, pageopen: true, panelglass: true, menutint: "dark", scrollbars: true, railglass: true, marker: true, settingslook: true },
     downloads: { button: true, popup: true },
     updates: { onStart: true },
-    start: { center: true, logo: true, clock: true, date: true, greeting: false, seconds: false, calm: true },
+    start: { center: true, logo: true, clock: true, date: true, greeting: false, name: "", seconds: false, hours: "24", calm: true },
   };
 
   // Order of the three buttons in Vivaldi's DOM: minimize, maximize, close.

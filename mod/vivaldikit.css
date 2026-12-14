@@ -316,6 +316,8 @@ html[data-vk-menus][data-vk-anim] .vk-menu.vk-dl-pop.vk-dl-out { opacity: 0; sca
 .vk-clock { font: 200 76px/1.05 "Segoe UI Variable Display", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .vk-date { font-size: 15px; opacity: .72; }
 .vk-greet { font-size: 19px; font-weight: 500; margin-top: 8px; }
+.vk-greet-name { max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 26px; font-weight: 600; }
+.vk-panel input[type="text"] { flex: none; width: 170px; height: 30px; margin: 0; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--colorFg) 18%, transparent); border-radius: 9px; background: color-mix(in srgb, var(--colorFg) 6%, transparent); color: var(--colorFg); font: inherit; }
 
 html[data-vk-start-center] #browser#browser .startpage .SpeedDialView { grid-template-rows: none; grid-auto-rows: max-content; align-content: safe center; height: auto; min-height: 100%; padding-block: 24px; }
 html[data-vk-start-center] #browser#browser .startpage :is(.SpeedDials-Wrapper, .SpeedDials) { height: auto; min-height: 0; }
@@ -520,8 +522,8 @@ html[data-vk-anim][data-vk-settingslook] #browser#browser .vivaldi-settings .set
 .vk-title { flex: 1; display: flex; flex-direction: column; }
 .vk-title strong { font-size: 19px; }
 .vk-title small { opacity: .6; }
-.vk-tabs { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--colorFg) 7%, var(--colorBg)); }
-.vk-tabs button { flex: 1 0 auto; height: 30px; padding: 0 8px; border: 0; border-radius: 9px; background: transparent; color: var(--colorFg); font: inherit; }
+.vk-tabs { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--colorFg) 7%, var(--colorBg)); }
+.vk-tabs button { flex: 1 0 auto; max-width: 190px; height: 30px; padding: 0 8px; border: 0; border-radius: 9px; background: transparent; color: var(--colorFg); font: inherit; }
 .vk-tabs button:hover { background: color-mix(in srgb, var(--colorFg) 9%, transparent); }
 .vk-tabs button[aria-selected="true"] { background: var(--colorHighlightBg); color: var(--colorHighlightFg); font-weight: 600; }
 html[data-vk-anim] .vk-tabs button { transition: background-color .15s ease; }

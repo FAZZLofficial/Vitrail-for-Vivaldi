@@ -10,7 +10,7 @@ Built for Vivaldi 8.3.4191.57 on Windows 11.
 | Path | Content |
 |---|---|
 | `mod/core.js` | settings (`chrome.storage.local`), sets `data-vk-*` on `<html>`, one DOM observer, emergency switch |
-| `mod/lang.js` | `VK.t()`: texts in the code are English, this file holds the German ones |
+| `mod/lang.js` | `VK.t()`: texts in the code are English, this file holds the other languages |
 | `mod/theme.js`, `mod/vitrail-theme.zip` | adds the Vitrail theme once per installer run, activates it if asked, replaces an outdated copy once |
 | `mod/tabs.js` | tab open and close animations |
 | `mod/page.js` | loading state on tabs, fade-in of new pages, position of the right click (`VK.pointer`) |
@@ -60,7 +60,8 @@ The installer registers the Windows `vitrail-update:` link for the current user.
 ### Texts and theme
 
 A new visible text is written in English and passed through `VK.t()`, with its German version added to
-`mod/lang.js` (in `settings.js` the helpers already translate labels).
+`mod/lang.js`: German in `german`, the others in `more` as [fr, es, it, pt-BR] (in `settings.js` the helpers already translate
+labels).
 
 The installer's answer is stored in `%USERPROFILE%\VivaldiKit\theme.json` (`run` id and `activate`) and copied
 next to the mod. `theme.js` acts once per `run` id. A new theme: export it in Vivaldi, save it as
