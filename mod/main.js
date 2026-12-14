@@ -76,7 +76,7 @@
     async function search(windowId, text) {
       const { templateUrls, defaultSearch } = await vivaldi.searchEngines.getTemplateUrls();
       const engine = templateUrls.find((t) => t.guid === defaultSearch || t.id === defaultSearch) ?? templateUrls[0];
-      newTab(windowId, engine.url.replace("{searchTerms}", encodeURIComponent(text)).replace(/[?&][^?&=]+=\{[^}]*\}/g, "").replace(/\{[^}]*\}/g, ""), true);
+      newTab(windowId, engine.url.replace(/\{searchTerms\}|%s/g, encodeURIComponent(text)).replace(/[?&][^?&=]+=\{[^}]*\}/g, "").replace(/\{[^}]*\}/g, ""), true);
     }
 
     function command(action, windowId, view, params) {

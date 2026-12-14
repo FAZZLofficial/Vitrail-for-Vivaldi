@@ -148,7 +148,7 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
 - Web panels: no animation when they close.
 - Behaviour after a real Vivaldi update (the task exists, no update seen yet).
 - Search from the web page menu (only the "command" variant was tested).
-- Menus in pop-up windows (a second normal window loads the mod).
+- Web page menus in pop-up windows (the toolbar context menu was tested in a separate pop-up).
 - Workspace switching with many tabs; start page with its own background image.
 
 ## Side bar and extensions: what they lean on
