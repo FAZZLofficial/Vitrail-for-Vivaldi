@@ -1,6 +1,6 @@
-# FazzlKit for Vivaldi: development notes (1.3.0)
+# Vitrail for Vivaldi: development notes (1.4.0)
 
-The displayed name is "FazzlKit". Folders, the storage key, the task "VivaldiKit Repatch" and file names are
+The displayed name is "Vitrail". Folders, the storage key, the task "VivaldiKit Repatch" and file names are
 still `vivaldikit`. Name and version are at the top of `mod/core.js`.
 
 Built for Vivaldi 8.3.4191.57 on Windows 11.
@@ -11,7 +11,7 @@ Built for Vivaldi 8.3.4191.57 on Windows 11.
 |---|---|
 | `mod/core.js` | settings (`chrome.storage.local`), sets `data-vk-*` on `<html>`, one DOM observer, emergency switch |
 | `mod/lang.js` | `VK.t()`: texts in the code are English, this file holds the German ones |
-| `mod/theme.js`, `mod/fazzl-theme.zip` | adds the Fazzl theme once per installer run, activates it if asked, replaces an outdated copy once |
+| `mod/theme.js`, `mod/vitrail-theme.zip` | adds the Vitrail theme once per installer run, activates it if asked, replaces an outdated copy once |
 | `mod/tabs.js` | tab open and close animations |
 | `mod/page.js` | loading state on tabs, fade-in of new pages, position of the right click (`VK.pointer`) |
 | `mod/start.js` | start page: logo with wordmark, clock, date, greeting |
@@ -20,15 +20,22 @@ Built for Vivaldi 8.3.4191.57 on Windows 11.
 | `mod/glide.js` | gliding marker, side panel open and close |
 | `mod/menu.js` | glass context menu (in the window) |
 | `mod/main.js` | runs in `main.html`, hands Vivaldi's menus to `menu.js` |
-| `mod/settings.js` | the "FazzlKit" page in Vivaldi's settings, overlay (Ctrl+Alt+Shift+V) |
+| `mod/settings.js` | the "Vitrail" page in Vivaldi's settings, overlay (Ctrl+Alt+Shift+V) |
 | `mod/updates.js` | start-up and manual release checks, update notice and settings |
 | `mod/vivaldikit.css` | everything visible: window buttons, tabs, address field, popups, panels |
-| `mod/icon.png` | the FazzlKit icon on the settings page |
+| `mod/icon.png` | the Vitrail icon on the settings page |
 | `docs/` | banner and screenshots of the READMEs (demo profile, no third-party logos) |
 | `scripts/install.ps1` / `uninstall.ps1` | hook into `window.html` or remove the hook |
-| `scripts/update.ps1` | download, verify and install a newer FazzlKit release on Windows |
+| `scripts/update.ps1` | download, verify and install a newer Vitrail release on Windows |
 | `scripts/test-instance.ps1` | separate Vivaldi with a test profile and debug port 9333 |
 | `scripts/cdp.mjs` | test helper: `list`, `eval file.js`, `shot image.png`, `click x,y`, `move x,y`, `log` |
+
+### Former name
+
+Up to 1.3.0 the project was called FazzlKit. The internal names (`vivaldikit` folders, storage key, scheduled
+task, hook marker, `VK`, `vk-`) are unchanged on purpose, so settings and uninstall keep working. Installed
+copies up to 1.3.0 cannot update themselves to a Vitrail release (new repository path and asset name);
+running `install.cmd` once moves them over.
 
 ## 2. How it works
 
@@ -39,11 +46,11 @@ Vivaldi's own code runs in the invisible `main.html` and renders into the window
 folder with a clean `window.html`; the task **VivaldiKit Repatch** (at logon and hourly, using a copy in
 `%USERPROFILE%\VivaldiKit`) then hooks the mod in again. Restart Vivaldi afterwards.
 
-### FazzlKit releases
+### Vitrail releases
 
-The browser requests the latest public stable release from GitHub without credentials. A newer release with a matching ZIP and SHA-256 digest surfaces in the notice and under FazzlKit → Updates. This is separate from the task that reapplies FazzlKit after a browser update.
+The browser requests the latest public stable release from GitHub without credentials. A newer release with a matching ZIP and SHA-256 digest surfaces in the notice and under Vitrail → Updates. This is separate from the task that reapplies Vitrail after a browser update.
 
-The installer registers the Windows `fazzlkit-update:` link for the current user. The link calls the installed PowerShell updater with fixed arguments and asks before installing. The scheduled task also checks for and installs new releases at logon and hourly. Create `%USERPROFILE%\VivaldiKit\no-update` to stop automatic installation. The updater validates the ZIP size, SHA-256 and embedded version, backs up the files it is about to replace, and restores them on a failed installation. Restart Vivaldi after updating. Install and uninstall with `-NoTask` when testing in isolated folders so the test leaves the handler and the scheduled task alone.
+The installer registers the Windows `vitrail-update:` link for the current user. The link calls the installed PowerShell updater with fixed arguments and asks before installing. The scheduled task also checks for and installs new releases at logon and hourly. Create `%USERPROFILE%\VivaldiKit\no-update` to stop automatic installation. The updater validates the ZIP size, SHA-256 and embedded version, backs up the files it is about to replace, and restores them on a failed installation. Restart Vivaldi after updating. Install and uninstall with `-NoTask` when testing in isolated folders so the test leaves the handler and the scheduled task alone.
 
 ## 3. Changing it
 
@@ -57,7 +64,7 @@ A new visible text is written in English and passed through `VK.t()`, with its G
 
 The installer's answer is stored in `%USERPROFILE%\VivaldiKit\theme.json` (`run` id and `activate`) and copied
 next to the mod. `theme.js` acts once per `run` id. A new theme: export it in Vivaldi, save it as
-`mod/fazzl-theme.zip`, raise `REVISION` in `theme.js` (installed copies named "Fazzl" are then replaced once, edits to them are lost),
+`mod/vitrail-theme.zip`, raise `REVISION` in `theme.js` (installed copies named "Vitrail" (or "Fazzl", its name up to 1.3.0) are then replaced once, edits to them are lost),
 and adjust `NAME` if it is renamed. Do not test theme activation by
 installing with `-ActivateTheme` while the normal Vivaldi is in use: both share the program folder.
 
@@ -66,8 +73,8 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
 1. Raise the version in `mod/core.js` and in the header of `mod/vivaldikit.css`, extend `CHANGELOG.md` and `README.md`.
 2. Commit, set the tag `vX.Y.Z`, push `main` and the tag.
 3. Build the package and attach it to the GitHub release:
-   `git archive --format=zip --prefix=FazzlKit-X.Y.Z/ -o FazzlKit-X.Y.Z.zip vX.Y.Z mod scripts/install.ps1 scripts/uninstall.ps1 scripts/update.ps1 install.cmd uninstall.cmd README.md README.de.md CHANGELOG.md DEVELOPMENT.md LICENSE docs`
-4. Verify that the uploaded asset is named exactly `FazzlKit-X.Y.Z.zip` and GitHub reports its SHA-256 digest. The updater uses that asset on the latest stable release.
+   `git archive --format=zip --prefix=Vitrail-X.Y.Z/ -o Vitrail-X.Y.Z.zip vX.Y.Z mod scripts/install.ps1 scripts/uninstall.ps1 scripts/update.ps1 install.cmd uninstall.cmd README.md README.de.md CHANGELOG.md DEVELOPMENT.md LICENSE docs`
+4. Verify that the uploaded asset is named exactly `Vitrail-X.Y.Z.zip` and GitHub reports its SHA-256 digest. The updater uses that asset on the latest stable release.
 
 ## 4. Dependencies on Vivaldi (what an update can break)
 

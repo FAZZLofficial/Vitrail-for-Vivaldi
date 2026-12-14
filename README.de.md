@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="FazzlKit" width="640">
+  <img src="docs/banner.png" alt="Vitrail" width="640">
 </p>
 
 <p align="center">
@@ -11,16 +11,18 @@
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2f6bff" alt="Windows">
   <img src="https://img.shields.io/badge/Vivaldi-8.3-ef3939" alt="Vivaldi 8.3">
   <img src="https://img.shields.io/badge/language-EN%20%7C%20DE-14b8a6" alt="Englisch und Deutsch">
-  <img src="https://img.shields.io/github/downloads/FAZZLofficial/FazzlKit-for-Vivaldi/total" alt="Release-Downloads">
+  <img src="https://img.shields.io/github/downloads/FAZZLofficial/Vitrail-for-Vivaldi/total" alt="Release-Downloads">
 </p>
 
 <p align="center">
   <a href="README.md">English</a> · <b>Deutsch</b>
 </p>
 
-![Startseite mit dem Fazzl-Theme](docs/start-page.png)
+![Startseite mit dem Vitrail-Theme](docs/start-page.png)
 
-![FazzlKit in Bewegung: Tab-Animationen, Glas-Kontextmenü, Vorschläge in Adress- und Suchleiste, Seitenleiste und versteckte Erweiterungen](docs/preview.webp)
+<p align="center"><em>Vitrail</em> (sprich: WIE-trail) ist französisch für Buntglasfenster. Früher FazzlKit.</p>
+
+![Vitrail in Bewegung: Tab-Animationen, Glas-Kontextmenü, Vorschläge in Adress- und Suchleiste, Seitenleiste und versteckte Erweiterungen](docs/preview.webp)
 
 ## Einblicke
 
@@ -36,7 +38,7 @@ macOS-Farben, Grau, eigene Farbe oder Glas. Größe, Abstand und Seite sind eins
 | <img src="docs/glass-menu.png" alt="Glas-Kontextmenü" width="300"> | <img src="docs/side-panel.png" alt="Glas-Seitenpaneel" width="300"> | <img src="docs/downloads.png" alt="Download-Karte" width="300"> |
 
 ### Eine Einstellungsseite für alles
-Ein neuer Eintrag **FazzlKit** in Vivaldis Einstellungen, mit einem Reiter je Bereich und Live-Vorschau der Tab-Animationen.
+Ein neuer Eintrag **Vitrail** in Vivaldis Einstellungen, mit einem Reiter je Bereich und Live-Vorschau der Tab-Animationen.
 
 | Fensterknöpfe | Tabs |
 |:---:|:---:|
@@ -44,7 +46,7 @@ Ein neuer Eintrag **FazzlKit** in Vivaldis Einstellungen, mit einem Reiter je Be
 
 | Vivaldi-Einstellungen | Versteckte Erweiterungen |
 |:---:|:---:|
-| <img src="docs/vivaldi-settings.png" alt="Vivaldis Einstellungen im FazzlKit-Kartendesign" width="440"> | <img src="docs/extensions.png" alt="Aufgeklappte Erweiterungen neben dem Puzzle-Knopf" width="440"> |
+| <img src="docs/vivaldi-settings.png" alt="Vivaldis Einstellungen im Vitrail-Kartendesign" width="440"> | <img src="docs/extensions.png" alt="Aufgeklappte Erweiterungen neben dem Puzzle-Knopf" width="440"> |
 
 ## Funktionen
 
@@ -57,26 +59,26 @@ Ein neuer Eintrag **FazzlKit** in Vivaldis Einstellungen, mit einem Reiter je Be
 | **Downloads** | Vivaldis eigener Download-Knopf mit Karte, Fortschrittsring und Haken |
 | **Seitenleiste** | Glas-Leiste und Glas-Popups, gleitende Markierung, schmale Scrollbalken, Hover-Effekte |
 | **Vivaldi-Einstellungen** | Vivaldis eigene Einstellungsseiten mit Karten, Schaltern und Glas-Seitenleiste |
-| **Fazzl-Theme** | dunkelblaues Theme mit eigenem Hintergrund, wird mit dem Mod installiert |
+| **Vitrail-Theme** | dunkelblaues Theme mit eigenem Hintergrund, wird mit dem Mod installiert |
 | **Sicherung** | Einstellungen als Datei exportieren und importieren, in jedem Ordner |
 | **Sprachen** | Englisch (Standard) und Deutsch |
 
 ## Installieren
 
-1. Unter **Releases** die Datei `FazzlKit-<Version>.zip` herunterladen und entpacken.
+1. Unter **Releases** die Datei `Vitrail-<Version>.zip` herunterladen und entpacken.
 2. `install.cmd` doppelklicken.
-3. **Fazzl-Theme aktivieren?** beantworten (Enter = ja, `n` = nur zu den Themes hinzufügen).
+3. **Vitrail-Theme aktivieren?** beantworten (Enter = ja, `n` = nur zu den Themes hinzufügen).
 4. Vivaldi neu starten.
 
 Eine geplante Aufgabe (`VivaldiKit Repatch`) hängt den Mod nach Vivaldi-Updates wieder ein.
 
-FazzlKit prüft beim Vivaldi-Start die öffentlichen GitHub-Releases und meldet eine neue Version. Unter **FazzlKit → Über** kannst du manuell suchen und die automatische Installation steuern. Die geplante Aufgabe installiert geprüfte Releases bei der Anmeldung oder bei ihrer stündlichen Prüfung. Starte Vivaldi danach neu. Solange das Repo privat ist, lade die ZIP mit einem berechtigten GitHub-Konto und führe `install.cmd` manuell aus.
+Vitrail prüft beim Vivaldi-Start die öffentlichen GitHub-Releases und meldet eine neue Version. Unter **Vitrail → Über** kannst du manuell suchen und die automatische Installation steuern. Die geplante Aufgabe installiert geprüfte Releases bei der Anmeldung oder bei ihrer stündlichen Prüfung. Starte Vivaldi danach neu. Solange das Repo privat ist, lade die ZIP mit einem berechtigten GitHub-Konto und führe `install.cmd` manuell aus.
 
 ## Bedienen
 
 | | |
 |---|---|
-| Einstellungen | Vivaldi-Einstellungen → **FazzlKit** |
+| Einstellungen | Vivaldi-Einstellungen → **Vitrail** |
 | Sprache | oben rechts auf der Seite |
 | Alles aus und wieder an | `Strg+Alt+Umschalt+K` |
 | Einstellungen als Overlay | `Strg+Alt+Umschalt+V` |
@@ -95,10 +97,10 @@ jederzeit unter Einstellungen → Themes. Beim Entfernen des Mods bleibt das The
 
 ## Projekt und Lizenz
 
-FazzlKit ist ein unabhängiges, inoffizielles Projekt von FAZZL. FAZZL arbeitet für FazzlKit nicht mit Vivaldi Technologies zusammen. Vivaldi Technologies sponsert, empfiehlt und unterstützt das Projekt nicht.
+Vitrail ist ein unabhängiges, inoffizielles Projekt von FAZZL. FAZZL arbeitet für Vitrail nicht mit Vivaldi Technologies zusammen. Vivaldi Technologies sponsert, empfiehlt und unterstützt das Projekt nicht.
 
-FazzlKit benötigt eine separate Installation des Vivaldi-Browsers. Das Paket enthält den Mod und seine Begleitdateien. Der Name „Vivaldi“ bezeichnet den kompatiblen Browser. Der Name und das Logo von Vivaldi gehören den jeweiligen Rechteinhabern.
+Vitrail benötigt eine separate Installation des Vivaldi-Browsers. Das Paket enthält den Mod und seine Begleitdateien. Der Name „Vivaldi“ bezeichnet den kompatiblen Browser. Der Name und das Logo von Vivaldi gehören den jeweiligen Rechteinhabern.
 
-Die [Lizenz zur persönlichen Nutzung](LICENSE) gilt für die FazzlKit-Inhalte, für die FAZZL Nutzungsrechte vergeben darf. Für Vivaldi-Marken und andere Inhalte Dritter gelten die jeweiligen Bedingungen. Für die Nutzung des Browsers gilt die [Lizenzvereinbarung von Vivaldi](https://vivaldi.com/privacy/vivaldi-end-user-license-agreement/).
+Die [Lizenz zur persönlichen Nutzung](LICENSE) gilt für die Vitrail-Inhalte, für die FAZZL Nutzungsrechte vergeben darf. Für Vivaldi-Marken und andere Inhalte Dritter gelten die jeweiligen Bedingungen. Für die Nutzung des Browsers gilt die [Lizenzvereinbarung von Vivaldi](https://vivaldi.com/privacy/vivaldi-end-user-license-agreement/).
 
 [Aufbau und Entwicklung](DEVELOPMENT.md) · [Änderungen](CHANGELOG.md)

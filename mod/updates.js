@@ -1,8 +1,8 @@
-// Checks published FazzlKit releases. Windows runs the installer only after confirmation.
+// Checks published Vitrail releases. Windows runs the installer only after confirmation.
 (() => {
   if (!window.VK) return;
 
-  const repo = "FAZZLofficial/FazzlKit-for-Vivaldi";
+  const repo = "FAZZLofficial/Vitrail-for-Vivaldi";
   const latest = `https://api.github.com/repos/${repo}/releases/latest`;
   const releases = `https://github.com/${repo}/releases`;
   const dismissedKey = "vivaldikit-update-dismissed";
@@ -20,17 +20,17 @@
 
   function actions() {
     const install = document.createElement("a");
-    install.href = "fazzlkit-update:install";
+    install.href = "vitrail-update:install";
     install.textContent = VK.t("Install update");
     const notes = button("Release notes", () => chrome.tabs.create({ url: `${releases}/tag/v${available}` }));
     return [install, notes];
   }
 
   function message() {
-    if (available) return VK.t("FazzlKit {version} is available.", { version: available });
+    if (available) return VK.t("Vitrail {version} is available.", { version: available });
     return VK.t({
       checking: "Checking for updates…",
-      current: "FazzlKit is up to date.",
+      current: "Vitrail is up to date.",
       error: "The release could not be checked. Try again later.",
     }[state] ?? "");
   }
@@ -65,7 +65,7 @@
       const desired = toggle.checked;
       toggle.disabled = true;
       const link = document.createElement("a");
-      link.href = `fazzlkit-auto-${desired ? "enable" : "disable"}:set`;
+      link.href = `vitrail-auto-${desired ? "enable" : "disable"}:set`;
       link.click();
       setTimeout(refresh, 1500);
     };
@@ -92,7 +92,7 @@
     if (!available || available === dismissed || !VK.settings.enabled || !VK.settings.updates.onStart || !document.querySelector("#browser")) return;
     toast = document.createElement("aside");
     toast.className = "vk-update-toast";
-    toast.setAttribute("aria-label", VK.t("FazzlKit updates"));
+    toast.setAttribute("aria-label", VK.t("Vitrail updates"));
     const label = document.createElement("p");
     label.role = "status";
     label.textContent = message();
@@ -117,7 +117,7 @@
       if (!next || release.draft || release.prerelease) throw new Error("Invalid release");
       const order = next.map((value, index) => value - current[index]).find(Boolean) ?? 0;
       if (order > 0) {
-        const name = `FazzlKit-${version}.zip`;
+        const name = `Vitrail-${version}.zip`;
         const url = `${releases}/download/v${version}/${name}`;
         const asset = release.assets?.find((item) => item.name === name && item.state === "uploaded" &&
           item.browser_download_url === url && item.size > 0 && item.size <= 100 * 1024 ** 2 && /^sha256:[a-f0-9]{64}$/i.test(item.digest));

@@ -1,11 +1,11 @@
-# Hooks FazzlKit into every installed Vivaldi version. Safe to run again and again:
+# Hooks Vitrail into every installed Vivaldi version. Safe to run again and again:
 # the scheduled task does exactly that after Vivaldi updates itself.
 param(
     [string]$AppRoot = "$env:LOCALAPPDATA\Vivaldi\Application",
     [string]$InstallDir = "$env:USERPROFILE\VivaldiKit",
     [switch]$NoTask,
-    [switch]$ActivateTheme,   # switch Vivaldi to the Fazzl theme
-    [switch]$KeepTheme,       # only add the Fazzl theme to the list
+    [switch]$ActivateTheme,   # switch Vivaldi to the Vitrail theme
+    [switch]$KeepTheme,       # only add the Vitrail theme to the list
     [switch]$Quiet
 )
 $ErrorActionPreference = "Stop"
@@ -13,11 +13,11 @@ $utf8 = New-Object Text.UTF8Encoding $false
 $mark = "<!-- vivaldikit -->"
 $AppRoot = [IO.Path]::GetFullPath($AppRoot)
 $InstallDir = [IO.Path]::GetFullPath($InstallDir)
-$mutex = [Threading.Mutex]::new($false, 'Local\FazzlKit.Install')
+$mutex = [Threading.Mutex]::new($false, 'Local\Vitrail.Install')
 $locked = $false
 try {
     try { $locked = $mutex.WaitOne(30000) } catch [Threading.AbandonedMutexException] { $locked = $true }
-    if (-not $locked) { throw 'Another FazzlKit installation is in progress.' }
+    if (-not $locked) { throw 'Another Vitrail installation is in progress.' }
 
 function Write-Info($text) { if (-not $Quiet) { $text } }
 
@@ -47,9 +47,9 @@ if ([IO.Path]::GetFullPath($PSScriptRoot) -ne [IO.Path]::GetFullPath($InstallDir
     Copy-Item "$PSScriptRoot\install.ps1", "$PSScriptRoot\uninstall.ps1", "$PSScriptRoot\update.ps1" $InstallDir -Force
 }
 
-# The Fazzl theme: ask once per manual run. The mod reads the answer at the next Vivaldi start.
+# The Vitrail theme: ask once per manual run. The mod reads the answer at the next Vivaldi start.
 if (-not ($ActivateTheme -or $KeepTheme -or $Quiet) -and [Environment]::UserInteractive) {
-    $answer = Read-Host "Activate the Fazzl theme? / Fazzl-Theme aktivieren? [Y/n]"
+    $answer = Read-Host "Activate the Vitrail theme? / Vitrail-Theme aktivieren? [Y/n]"
     if ($answer -match '^\s*n') { $KeepTheme = $true } else { $ActivateTheme = $true }
 }
 New-Item -ItemType Directory -Force $InstallDir | Out-Null
@@ -81,17 +81,22 @@ foreach ($version in Get-ChildItem $AppRoot -Directory) {
 if (-not $found) { throw "no Vivaldi version found under $AppRoot" }
 
 if (-not $NoTask) {
-    $protocol = 'HKCU:\Software\Classes\fazzlkit-update'
+    # URL handlers registered under the former name (FazzlKit, up to 1.3.0)
+    foreach ($old in 'update', 'auto-enable', 'auto-disable') {
+        $key = "HKCU:\Software\Classes\fazzlkit-$old"
+        if (Test-Path -LiteralPath $key) { Remove-Item -LiteralPath $key -Recurse -Force }
+    }
+    $protocol = 'HKCU:\Software\Classes\vitrail-update'
     $command = "$protocol\shell\open\command"
     New-Item -Path $command -Force | Out-Null
-    Set-Item -Path $protocol -Value 'URL:FazzlKit update'
+    Set-Item -Path $protocol -Value 'URL:Vitrail update'
     New-ItemProperty -Path $protocol -Name 'URL Protocol' -Value '' -PropertyType String -Force | Out-Null
     # Deliberately omit %1: URLs cannot supply a path, command, or arguments.
     Set-Item -Path $command -Value ('"{0}\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{1}\update.ps1" -AppRoot "{2}" -Interactive' -f $env:SystemRoot, $InstallDir, $AppRoot.TrimEnd('\'))
     foreach ($mode in 'enable', 'disable') {
-        $key = "HKCU:\Software\Classes\fazzlkit-auto-$mode"
+        $key = "HKCU:\Software\Classes\vitrail-auto-$mode"
         New-Item -Path "$key\shell\open\command" -Force | Out-Null
-        Set-Item -Path $key -Value "URL:FazzlKit automatic updates"
+        Set-Item -Path $key -Value "URL:Vitrail automatic updates"
         New-ItemProperty -Path $key -Name 'URL Protocol' -Value '' -PropertyType String -Force | Out-Null
         Set-Item -Path "$key\shell\open\command" -Value ('"{0}\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{1}\update.ps1" -AppRoot "{2}" -SetAutomatic {3}' -f $env:SystemRoot, $InstallDir, $AppRoot.TrimEnd('\'), $mode)
     }
@@ -105,7 +110,7 @@ if (-not $NoTask) {
     Register-ScheduledTask -TaskName "VivaldiKit Repatch" -Action $updateAction, $action -Trigger $logon, $hourly -Settings $settings -Force | Out-Null
     Write-Info "task 'VivaldiKit Repatch' registered"
 }
-Write-Info "Done. Restart Vivaldi (or open a new window) to see FazzlKit."
+Write-Info "Done. Restart Vivaldi (or open a new window) to see Vitrail."
 } finally {
     if ($locked) { $mutex.ReleaseMutex() }
     $mutex.Dispose()

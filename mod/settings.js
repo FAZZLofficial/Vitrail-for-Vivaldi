@@ -1,4 +1,4 @@
-// The FazzlKit page inside Vivaldi's settings, plus an overlay (Ctrl+Alt+Shift+V) as a fallback.
+// The Vitrail page inside Vivaldi's settings, plus an overlay (Ctrl+Alt+Shift+V) as a fallback.
 (() => {
   if (!window.VK) return;
 
@@ -54,7 +54,7 @@
       ...["window-minimize", "window-maximize", "window-close"].map((c) => el("button", { className: c, type: "button", tabIndex: -1 }))));
   }
 
-  const FILES = () => ({ types: [{ description: t("FazzlKit settings"), accept: { "application/json": [".json"] } }] });
+  const FILES = () => ({ types: [{ description: t("Vitrail settings"), accept: { "application/json": [".json"] } }] });
   let notice = ""; // what the last export or import did; survives the panel being rebuilt
 
   function say(text) {
@@ -65,7 +65,7 @@
   // The Windows file dialogs; closing one is not an error.
   async function exportSettings() {
     try {
-      const file = await showSaveFilePicker({ suggestedName: "fazzlkit-settings.json", ...FILES() });
+      const file = await showSaveFilePicker({ suggestedName: "vitrail-settings.json", ...FILES() });
       const writer = await file.createWritable();
       await writer.write(JSON.stringify(VK.settings, null, 2));
       await writer.close();
@@ -83,7 +83,7 @@
       const data = JSON.parse(await (await handle.getFile()).text());
       // anything else would silently reset everything to the defaults
       if (!data || typeof data !== "object" || !["buttons", "tabs", "motion", "start"].some((key) => key in data))
-        return say(t("That file holds no FazzlKit settings."));
+        return say(t("That file holds no Vitrail settings."));
       notice = "";
       VK.replace(data);
       say(t("Loaded {file}", { file: handle.name }));
@@ -188,7 +188,7 @@
       ]],
       ["downloads", "Downloads", [
         card("Vivaldi's download button",
-          check("FazzlKit's card and progress ring", "downloads.button", "Move or remove the button with a right click on the toolbar → Customize."),
+          check("Vitrail's card and progress ring", "downloads.button", "Move or remove the button with a right click on the toolbar → Customize."),
           check("Open briefly for a new download", "downloads.popup")),
       ]],
       ["backup", "Backup", [
@@ -199,13 +199,13 @@
           el("p", { className: "vk-hint" }, t("Everything off and on again: Ctrl+Alt+Shift+K."))),
       ]],
       ["updates", "About", [
-        card("About FazzlKit",
+        card("About Vitrail",
           el("p", { className: "vk-hint" }, `${t("Version")} ${VK.version} · © 2026 ${VK.author}`),
           el("p", { className: "vk-hint" }, t("Personal Use License")),
           el("div", { className: "vk-actions" },
-            el("input", { type: "button", value: t("GitHub repository"), onclick: () => chrome.tabs.create({ url: "https://github.com/FAZZLofficial/FazzlKit-for-Vivaldi" }) }),
-            el("input", { type: "button", value: t("License"), onclick: () => chrome.tabs.create({ url: "https://github.com/FAZZLofficial/FazzlKit-for-Vivaldi/blob/main/LICENSE" }) }))),
-        card("FazzlKit updates",
+            el("input", { type: "button", value: t("GitHub repository"), onclick: () => chrome.tabs.create({ url: "https://github.com/FAZZLofficial/Vitrail-for-Vivaldi" }) }),
+            el("input", { type: "button", value: t("License"), onclick: () => chrome.tabs.create({ url: "https://github.com/FAZZLofficial/Vitrail-for-Vivaldi/blob/main/LICENSE" }) }))),
+        card("Vitrail updates",
           check("Check at startup", "updates.onStart"),
           VK.updates.settings())
       ]],

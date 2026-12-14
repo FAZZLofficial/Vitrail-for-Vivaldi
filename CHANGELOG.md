@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 (2026-12-14)
+
+- FazzlKit is now called **Vitrail** (say: VEE-trail). Same mod, new name and banner.
+- The theme is now called **Vitrail**; an installed "Fazzl" theme is replaced once.
+- Your settings and toolbar button carry over. Run `install.cmd` of this release once: versions up to 1.3.0 cannot update themselves across the rename.
+- The update links are now `vitrail-update:` and `vitrail-auto-*:`; the installer removes the old ones.
+
 ## 1.3.0 (2026-12-14)
 
 - Web panels now slide out on close using a temporary image of the visible panel.

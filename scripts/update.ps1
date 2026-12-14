@@ -7,18 +7,18 @@ param(
     [ValidateSet('enable','disable')] [string]$SetAutomatic
 )
 $ErrorActionPreference = 'Stop'
-$repo = 'FAZZLofficial/FazzlKit-for-Vivaldi'
+$repo = 'FAZZLofficial/Vitrail-for-Vivaldi'
 $versionPattern = '\d{1,9}\.\d{1,9}\.\d{1,9}'
 $de = (Get-UICulture).TwoLetterISOLanguageName -eq 'de'
 $locked = $false
 $work = $null
 $recover = $false
-$mutex = [Threading.Mutex]::new($false, 'Local\FazzlKit.Install')
+$mutex = [Threading.Mutex]::new($false, 'Local\Vitrail.Install')
 $headers = @{ Accept = 'application/vnd.github+json' }
 
 function Read-Version($path) {
     if ([IO.File]::ReadAllText($path) -notmatch ('\bVERSION\s*=\s*"(' + $versionPattern + ')"')) {
-        throw 'FazzlKit version is missing.'
+        throw 'Vitrail version is missing.'
     }
     [version]$Matches[1]
 }
@@ -26,7 +26,7 @@ function Read-Version($path) {
 function Show-Result($english, $german) {
     if ($Interactive) {
         $message = if ($de) { $german } else { $english }
-        [void][Windows.Forms.MessageBox]::Show($message, 'FazzlKit')
+        [void][Windows.Forms.MessageBox]::Show($message, 'Vitrail')
     } else { Write-Output $english }
 }
 
@@ -46,7 +46,7 @@ try {
     if ($Automatic -and (Test-Path -LiteralPath (Join-Path $InstallDir 'no-update'))) { return }
     if ($Interactive) { Add-Type -AssemblyName System.Windows.Forms }
     try { $locked = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
-    if (-not $locked) { throw 'Another FazzlKit installation is in progress.' }
+    if (-not $locked) { throw 'Another Vitrail installation is in progress.' }
     $current = Read-Version (Join-Path $InstallDir 'mod\core.js')
     $release = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers $headers -UseBasicParsing -TimeoutSec 15 -MaximumRedirection 0
     if ($release.draft -or $release.prerelease -or $release.tag_name -notmatch ('^v(' + $versionPattern + ')$')) {
@@ -54,11 +54,11 @@ try {
     }
     $version = [version]$Matches[1]
     if ($version -le $current) {
-        Show-Result 'FazzlKit is up to date. Restart Vivaldi if you have just installed an update.' 'FazzlKit ist aktuell. Starte Vivaldi neu, falls du gerade ein Update installiert hast.'
+        Show-Result 'Vitrail is up to date. Restart Vivaldi if you have just installed an update.' 'Vitrail ist aktuell. Starte Vivaldi neu, falls du gerade ein Update installiert hast.'
         return
     }
 
-    $name = "FazzlKit-$version.zip"
+    $name = "Vitrail-$version.zip"
     $url = "https://github.com/$repo/releases/download/v$version/$name"
     $assets = @($release.assets | Where-Object { $_.name -ceq $name -and $_.state -eq 'uploaded' })
     if ($assets.Count -ne 1 -or $assets[0].digest -notmatch '^sha256:[a-f0-9]{64}$' -or
@@ -67,12 +67,12 @@ try {
     }
     $asset = $assets[0]
     if ($Interactive) {
-        $prompt = if ($de) { "FazzlKit $version herunterladen und installieren?" } else { "Download and install FazzlKit $version?" }
-        $answer = [Windows.Forms.MessageBox]::Show($prompt, 'FazzlKit', 'YesNo', 'Question', 'Button2')
+        $prompt = if ($de) { "Vitrail $version herunterladen und installieren?" } else { "Download and install Vitrail $version?" }
+        $answer = [Windows.Forms.MessageBox]::Show($prompt, 'Vitrail', 'YesNo', 'Question', 'Button2')
         if ($answer -ne 'Yes') { return }
     }
 
-    $work = Join-Path ([IO.Path]::GetTempPath()) ('fazzlkit-update-' + [guid]::NewGuid().ToString('N'))
+    $work = Join-Path ([IO.Path]::GetTempPath()) ('vitrail-update-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $work | Out-Null
     $zip = Join-Path $work $name
     Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 120 -OutFile $zip
@@ -80,7 +80,7 @@ try {
         throw 'Release package verification failed.'
     }
     Expand-Archive -LiteralPath $zip -DestinationPath $work
-    $package = Join-Path $work "FazzlKit-$version"
+    $package = Join-Path $work "Vitrail-$version"
     if ((Read-Version (Join-Path $package 'mod\core.js')) -ne $version) { throw 'Package version does not match the release.' }
 
     $targets = @('mod', 'install.ps1', 'uninstall.ps1', 'update.ps1') | ForEach-Object { Join-Path $InstallDir $_ }
@@ -105,7 +105,7 @@ try {
 
     try {
         & (Join-Path $package 'scripts\install.ps1') -AppRoot $AppRoot -InstallDir $InstallDir -NoTask -Quiet
-        if ((Read-Version (Join-Path $InstallDir 'mod\core.js')) -ne $version) { throw 'Install did not update FazzlKit.' }
+        if ((Read-Version (Join-Path $InstallDir 'mod\core.js')) -ne $version) { throw 'Install did not update Vitrail.' }
         foreach ($ui in $interfaces) {
             $window = [IO.File]::ReadAllText((Join-Path $ui 'window.html'))
             $main = [IO.File]::ReadAllText((Join-Path $ui 'main.html'))
@@ -122,11 +122,11 @@ try {
         }
         throw $installError
     }
-    Show-Result "FazzlKit $version was installed. Restart Vivaldi to use it." "FazzlKit $version wurde installiert. Starte Vivaldi neu, um das Update zu nutzen."
+    Show-Result "Vitrail $version was installed. Restart Vivaldi to use it." "Vitrail $version wurde installiert. Starte Vivaldi neu, um das Update zu nutzen."
 } catch {
     if ($Automatic) { return }
     if (-not $Interactive) { throw }
-    Show-Result "FazzlKit could not update.`n$($_.Exception.Message)" "FazzlKit konnte nicht aktualisiert werden.`n$($_.Exception.Message)"
+    Show-Result "Vitrail could not update.`n$($_.Exception.Message)" "Vitrail konnte nicht aktualisiert werden.`n$($_.Exception.Message)"
     if ($recover) { Show-Result "Backup kept at $work" "Sicherung unter $work" }
 } finally {
     if ($work -and -not $recover -and (Test-Path -LiteralPath $work)) { Remove-Item -LiteralPath $work -Recurse -Force }
