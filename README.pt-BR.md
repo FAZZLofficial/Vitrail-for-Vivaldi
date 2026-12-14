@@ -76,7 +76,7 @@ Uma nova entrada **Vitrail** nas configurações do Vivaldi, com uma aba para ca
 
 Uma tarefa agendada (`VivaldiKit Repatch`) recoloca o mod depois que o Vivaldi se atualiza.
 
-Quando o Vivaldi inicia, o Vitrail consulta as versões publicadas no GitHub e avisa se houver uma nova. Em **Vitrail → Sobre** você pode verificar manualmente e controlar a instalação automática. A tarefa agendada instala as versões verificadas ao entrar no Windows ou na verificação de hora em hora. Reinicie o Vivaldi para carregar a atualização. Enquanto o repositório for privado, use uma conta do GitHub com acesso para baixar o ZIP e execute `install.cmd` manualmente.
+Quando o Vivaldi inicia, o Vitrail consulta as versões publicadas no GitHub e avisa se houver uma nova. Em **Vitrail → Sobre** você pode verificar manualmente e controlar a instalação automática. A tarefa agendada instala as versões verificadas ao entrar no Windows ou na verificação de hora em hora. Reinicie o Vivaldi para carregar a atualização.
 
 ## Uso
 

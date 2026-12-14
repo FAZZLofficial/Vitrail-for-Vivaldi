@@ -1,0 +1,30 @@
+name: Bug report
+description: Something in Vitrail does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Security problem? Please use **Security → Report a vulnerability** instead of an issue.
+  - type: textarea
+    attributes:
+      label: What happens?
+      description: What did you do, what did you expect and what happened instead? A screenshot or a short clip helps a lot.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Vitrail version
+      placeholder: "1.4.1 (Vivaldi settings → Vitrail → About)"
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Vivaldi and Windows version
+      placeholder: "Vivaldi 8.3.4191.57, Windows 11"
+    validations:
+      required: true
+  - type: checkboxes
+    attributes:
+      label: Quick check
+      options:
+        - label: It goes away when Vitrail is switched off (Ctrl+Alt+Shift+K)

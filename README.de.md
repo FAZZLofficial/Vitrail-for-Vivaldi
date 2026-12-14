@@ -76,7 +76,7 @@ Ein neuer Eintrag **Vitrail** in Vivaldis Einstellungen, mit einem Reiter je Ber
 
 Eine geplante Aufgabe (`VivaldiKit Repatch`) hängt den Mod nach Vivaldi-Updates wieder ein.
 
-Vitrail prüft beim Vivaldi-Start die öffentlichen GitHub-Releases und meldet eine neue Version. Unter **Vitrail → Über** kannst du manuell suchen und die automatische Installation steuern. Die geplante Aufgabe installiert geprüfte Releases bei der Anmeldung oder bei ihrer stündlichen Prüfung. Starte Vivaldi danach neu. Solange das Repo privat ist, lade die ZIP mit einem berechtigten GitHub-Konto und führe `install.cmd` manuell aus.
+Vitrail prüft beim Vivaldi-Start die öffentlichen GitHub-Releases und meldet eine neue Version. Unter **Vitrail → Über** kannst du manuell suchen und die automatische Installation steuern. Die geplante Aufgabe installiert geprüfte Releases bei der Anmeldung oder bei ihrer stündlichen Prüfung. Starte Vivaldi danach neu.
 
 ## Bedienen
 

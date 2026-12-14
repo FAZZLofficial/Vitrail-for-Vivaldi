@@ -1,0 +1,13 @@
+name: Idea or wish
+description: Suggest a feature, a change or a better translation
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What is it for?
+      description: When would you use it?

@@ -76,7 +76,7 @@ Une nouvelle entrée **Vitrail** dans les réglages de Vivaldi, avec un onglet p
 
 Une tâche planifiée (`VivaldiKit Repatch`) remet le mod en place après les mises à jour de Vivaldi.
 
-Au démarrage de Vivaldi, Vitrail consulte les versions publiées sur GitHub et signale les nouveautés. Sous **Vitrail → À propos**, vous pouvez vérifier manuellement et régler l’installation automatique. La tâche planifiée installe les versions vérifiées à l’ouverture de session ou lors de son contrôle horaire. Redémarrez Vivaldi pour charger la mise à jour. Tant que le dépôt est privé, utilisez un compte GitHub autorisé pour télécharger le ZIP et lancez `install.cmd` manuellement.
+Au démarrage de Vivaldi, Vitrail consulte les versions publiées sur GitHub et signale les nouveautés. Sous **Vitrail → À propos**, vous pouvez vérifier manuellement et régler l’installation automatique. La tâche planifiée installe les versions vérifiées à l’ouverture de session ou lors de son contrôle horaire. Redémarrez Vivaldi pour charger la mise à jour.
 
 ## Utilisation
 

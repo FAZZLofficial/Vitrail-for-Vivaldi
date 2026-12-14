@@ -76,7 +76,7 @@ Una nuova voce **Vitrail** nelle impostazioni di Vivaldi, con una scheda per ogn
 
 Un’attività pianificata (`VivaldiKit Repatch`) reinserisce il mod dopo gli aggiornamenti di Vivaldi.
 
-All’avvio di Vivaldi, Vitrail controlla le versioni pubblicate su GitHub e avvisa se ce n’è una nuova. In **Vitrail → Informazioni** puoi controllare manualmente e gestire l’installazione automatica. L’attività pianificata installa le versioni verificate all’accesso o durante il controllo orario. Riavvia Vivaldi per caricare l’aggiornamento. Finché il repository è privato, usa un account GitHub autorizzato per scaricare lo ZIP ed esegui `install.cmd` manualmente.
+All’avvio di Vivaldi, Vitrail controlla le versioni pubblicate su GitHub e avvisa se ce n’è una nuova. In **Vitrail → Informazioni** puoi controllare manualmente e gestire l’installazione automatica. L’attività pianificata installa le versioni verificate all’accesso o durante il controllo orario. Riavvia Vivaldi per caricare l’aggiornamento.
 
 ## Uso
 

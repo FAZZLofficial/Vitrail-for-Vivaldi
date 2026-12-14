@@ -76,7 +76,7 @@ A new **Vitrail** entry in Vivaldi's settings, with a tab per area and a live pr
 
 A scheduled task (`VivaldiKit Repatch`) puts the mod back in after Vivaldi updates itself.
 
-Vitrail checks public GitHub releases when Vivaldi starts and shows a notice when a newer version is available. Under **Vitrail → About**, you can check manually and control automatic installation. The scheduled task installs verified releases at logon or during its hourly check. Restart Vivaldi to load the update. While the repository is private, use a GitHub account with access to download the ZIP and run `install.cmd` manually.
+Vitrail checks public GitHub releases when Vivaldi starts and shows a notice when a newer version is available. Under **Vitrail → About**, you can check manually and control automatic installation. The scheduled task installs verified releases at logon or during its hourly check. Restart Vivaldi to load the update.
 
 ## Use
 

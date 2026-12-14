@@ -76,7 +76,7 @@ Una nueva entrada **Vitrail** en los ajustes de Vivaldi, con una sección por á
 
 Una tarea programada (`VivaldiKit Repatch`) vuelve a instalar el mod cuando Vivaldi se actualiza.
 
-Al iniciar Vivaldi, Vitrail consulta las versiones publicadas en GitHub y avisa si hay una nueva. En **Vitrail → Acerca de** puedes buscar manualmente y controlar la instalación automática. La tarea programada instala las versiones verificadas al iniciar sesión o en su comprobación cada hora. Reinicia Vivaldi para cargar la actualización. Mientras el repositorio sea privado, usa una cuenta de GitHub con acceso para descargar el ZIP y ejecuta `install.cmd` manualmente.
+Al iniciar Vivaldi, Vitrail consulta las versiones publicadas en GitHub y avisa si hay una nueva. En **Vitrail → Acerca de** puedes buscar manualmente y controlar la instalación automática. La tarea programada instala las versiones verificadas al iniciar sesión o en su comprobación cada hora. Reinicia Vivaldi para cargar la actualización.
 
 ## Uso
 
