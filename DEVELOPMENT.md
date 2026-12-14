@@ -145,8 +145,6 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
 
 - Behaviour after a real Vivaldi update (the task exists, no update seen yet).
 
-The user confirmed the glass page menu in a pop-up, copying and pasting a regular image, and the start page with a custom background. The glass menu copied a `blob:` image as PNG in the test instance with a substituted clipboard. A 50 MiB download showed the progress ring while running. Searching selected text from the web page menu opened the expected search URL. Switching workspaces preserved twelve test tabs. Closing a web panel showed its captured image in the exit animation in the test instance.
-
 ## Known limitations
 
 - Images inside frames use the native menu. Pasting such an image into another program has not been verified.
