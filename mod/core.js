@@ -84,6 +84,14 @@
       };
     },
     onChange: (fn) => changeListeners.push(fn),
+    // Links from the settings window (a popup) must open in a browser window, or the new
+    // tab ends up hidden inside the settings window itself.
+    async openUrl(url) {
+      const target = await chrome.windows.getLastFocused({ windowTypes: ["normal"] }).catch(() => null);
+      if (target?.type !== "normal") return chrome.windows.create({ url });
+      await chrome.tabs.create({ windowId: target.id, url });
+      await chrome.windows.update(target.id, { focused: true });
+    },
     onDom: (fn) => domListeners.push(fn),
     // for everything that only needs a look before the next paint: many changes, one call
     onFrame: (fn) => frameListeners.push(fn),

@@ -117,6 +117,8 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
 - Do not move, scale or blur anything around Vivaldi's background: it uses `background-attachment: fixed` and
   would jump at the end of the animation.
 - `chrome.tabs.create({})` does not open the start page; click the "+" button when testing.
+- The settings window is a popup. `chrome.tabs.create` without a `windowId` puts the tab inside it, out of sight:
+  open links with `VK.openUrl`.
 - "container" entries (extensions, spelling, devices) are filled in natively by Vivaldi, hence "Weitere Optionen …".
 - Button colours are generated in `core.js` as exactly one rule per button. A base rule in the CSS once overrode
   the hover colours. Do not add colour rules to the CSS.

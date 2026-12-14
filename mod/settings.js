@@ -203,8 +203,8 @@
           el("p", { className: "vk-hint" }, `${t("Version")} ${VK.version} · © 2026 ${VK.author}`),
           el("p", { className: "vk-hint" }, t("Personal Use License")),
           el("div", { className: "vk-actions" },
-            el("input", { type: "button", value: t("GitHub repository"), onclick: () => chrome.tabs.create({ url: "https://github.com/FAZZLofficial/Vitrail-for-Vivaldi" }) }),
-            el("input", { type: "button", value: t("License"), onclick: () => chrome.tabs.create({ url: "https://github.com/FAZZLofficial/Vitrail-for-Vivaldi/blob/main/LICENSE" }) }))),
+            el("input", { type: "button", value: t("GitHub repository"), onclick: () => VK.openUrl("https://github.com/FAZZLofficial/Vitrail-for-Vivaldi") }),
+            el("input", { type: "button", value: t("License"), onclick: () => VK.openUrl("https://github.com/FAZZLofficial/Vitrail-for-Vivaldi/blob/main/LICENSE") }))),
         card("Vitrail updates",
           check("Check at startup", "updates.onStart"),
           VK.updates.settings())

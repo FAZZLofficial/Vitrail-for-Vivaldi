@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: in the settings window, "GitHub repository", "License" and "Release notes" seemed to do nothing on the first click; the tab opened inside the settings window.
+
 ## 1.4.0 (2026-12-14)
 
 - FazzlKit is now called **Vitrail** (say: VEE-trail). Same mod, new name and banner.

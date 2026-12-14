@@ -22,7 +22,7 @@
     const install = document.createElement("a");
     install.href = "vitrail-update:install";
     install.textContent = VK.t("Install update");
-    const notes = button("Release notes", () => chrome.tabs.create({ url: `${releases}/tag/v${available}` }));
+    const notes = button("Release notes", () => VK.openUrl(`${releases}/tag/v${available}`));
     return [install, notes];
   }
 
