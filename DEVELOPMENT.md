@@ -3,7 +3,7 @@
 The displayed name is "FazzlKit". Folders, the storage key, the task "VivaldiKit Repatch" and file names are
 still `vivaldikit`. Name and version are at the top of `mod/core.js`.
 
-State: 2026-12-13, tested with Vivaldi 8.3.4191.57 (Windows 11) in a separate test instance.
+Built for Vivaldi 8.3.4191.57 on Windows 11.
 
 ## 1. Layout
 
@@ -140,10 +140,6 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
 - "Copy image": `clipboard.write` is called at once with a promise, because the window must have the focus at
   that moment. The file is fetched and drawn to a PNG; if the site refuses, it is cut out of a screenshot of the
   page (display size). Test it by replacing `navigator.clipboard.write`, not with the real clipboard.
-
-## 6. Not tested
-
-- Behaviour after a real Vivaldi update (the task exists, no update seen yet).
 
 ## Known limitations
 
