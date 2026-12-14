@@ -64,17 +64,26 @@
   const release = () => { pressed = null; delete document.documentElement.dataset.vkDrag; };
   addEventListener("mousedown", (event) => {
     release();
-    if (event.button === 0 && event.target.closest?.(".tab-strip .tab-position")) pressed = [event.clientX, event.clientY];
+    if (event.button === 0 && event.target.closest?.(".tab-strip .tab-position") && !event.target.closest?.(".close")) pressed = [event.clientX, event.clientY];
   }, true);
   addEventListener("mousemove", (event) => {
     if (!(event.buttons & 1)) release();
-    else if (pressed && Math.hypot(event.clientX - pressed[0], event.clientY - pressed[1]) > 4) document.documentElement.dataset.vkDrag = "";
+    else if (pressed && Math.hypot(event.clientX - pressed[0], event.clientY - pressed[1]) > 4 && !document.documentElement.hasAttribute("data-vk-drag")) {
+      document.documentElement.dataset.vkDrag = "";
+      for (const node of document.querySelectorAll(".tab-strip .tab-position, .newtab")) {
+        for (const animation of node.getAnimations()) if (animation.id === "vk-slide") animation.cancel();
+      }
+    }
   }, true);
   for (const type of ["mouseup", "dragend", "drop"]) addEventListener(type, release, true);
 
-  const slideFrom = (element, vertical, by, composite = "replace") => element.animate(
-    [{ translate: vertical ? `0px ${by}px` : `${by}px 0px` }, { translate: "0px 0px" }],
-    { duration: VK.settings.tabs.duration * .8, easing: "cubic-bezier(.3,.7,.4,1)", composite });
+  const slideFrom = (element, vertical, by, composite = "replace") => {
+    const animation = element.animate(
+      [{ translate: vertical ? `0px ${by}px` : `${by}px 0px` }, { translate: "0px 0px" }],
+      { duration: VK.settings.tabs.duration * .8, easing: "cubic-bezier(.3,.7,.4,1)", composite });
+    animation.id = "vk-slide";
+    return animation;
+  };
 
   // The "+" button sits behind the tab strip, whose length Vivaldi changes in one step on opening and
   // closing. The observer runs before the next paint, so the button can start from where it was.
@@ -84,7 +93,7 @@
       const now = [target.offsetWidth, target.offsetHeight];
       const before = lengths.get(target);
       lengths.set(target, now);
-      if (!before || !VK.animations() || Date.now() - born < 3000) continue;
+      if (!before || !VK.animations() || pressed || document.documentElement.hasAttribute("data-vk-drag") || Date.now() - born < 3000) continue;
       const vertical = !!target.closest("#tabs-tabbar-container.left, #tabs-tabbar-container.right");
       const by = before[vertical ? 1 : 0] - now[vertical ? 1 : 0];
       // small steps are already smooth
@@ -187,7 +196,7 @@
         const id = tabId(node);
         if (!id || VK.settings.tabs.close === "none" || Date.now() - born < 3000) continue;
         // one tab gone for good: not a move, and not a workspace switch
-        if (removed.length === 1 && !document.querySelector(`.tab-wrapper[data-id="tab-${id}"]`)) {
+        if (!pressed && !document.documentElement.hasAttribute("data-vk-drag") && removed.length === 1 && !document.querySelector(`.tab-wrapper[data-id="tab-${id}"]`)) {
           const strip = record.target.closest(".tab-strip");
           if (strip) slide(node, strip);
         }
