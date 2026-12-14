@@ -129,14 +129,20 @@
     const ghost = document.createElement("div");
     ghost.className = "panel-group vk-panel-ghost vk-closing";
     ghost.setAttribute("aria-hidden", "true");
-    const copy = panel.cloneNode(true);
-    if (webview) {
-      const replacement = document.createElement("img");
-      replacement.src = webSnapshot;
-      replacement.alt = "";
-      replacement.style.cssText = "width:100%;height:100%;object-fit:fill;display:block";
-      copy.querySelector("webview")?.replaceWith(replacement);
-    }
+    // Cloning a webview duplicates Vivaldi's guest id and can break the live panel.
+    const clone = (node) => {
+      if (node === webview) {
+        const image = document.createElement("img");
+        image.src = webSnapshot;
+        image.alt = "";
+        image.style.cssText = "width:100%;height:100%;object-fit:fill;display:block";
+        return image;
+      }
+      const copy = node.cloneNode(false);
+      for (const child of node.childNodes) copy.append(clone(child));
+      return copy;
+    };
+    const copy = webview ? clone(panel) : panel.cloneNode(true);
     for (const el of [copy, ...copy.querySelectorAll("[id]")]) el.removeAttribute("id");
     ghost.append(copy);
     container.append(ghost);
@@ -243,7 +249,7 @@
     classed.add(container);
     tucked = null;
     bar();
-    new MutationObserver(() => { VK.guard("bar", bar)(); later(); }).observe(container, { attributeFilter: ["class"] });
+    new MutationObserver(() => { VK.guard("bar", bar)(); VK.guard("panels", watch)([]); later(); }).observe(container, { attributeFilter: ["class"] });
   }
 
   VK.onDom((records) => { follow(); pin(); watch(records); VK.guard("extensions", unfold)(records); later(); });

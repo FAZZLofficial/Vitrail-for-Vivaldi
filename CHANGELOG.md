@@ -3,6 +3,7 @@
 ## 1.3.0 (2026-12-14)
 
 - Web panels now slide out on close using a temporary image of the visible panel.
+- Fixed: closing a web panel could break its exit animation the next time it was opened.
 - The About page shows the version, license and GitHub links. The scheduled task checks for and installs newer verified releases automatically.
 - Updates: checks public GitHub releases at startup and on demand. New versions can be installed from the notification after confirmation and a SHA-256 check.
 - Downloads: FazzlKit now works on Vivaldi's own download button instead of adding a second one. If no toolbar has it, it is added once next to the address field; move or remove it with a right click → Customize
