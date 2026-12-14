@@ -1,4 +1,4 @@
-# Vitrail for Vivaldi: development notes (1.4.0)
+# Vitrail for Vivaldi: development notes (1.4.1)
 
 The displayed name is "Vitrail". Folders, the storage key, the task "VivaldiKit Repatch" and file names are
 still `vivaldikit`. Name and version are at the top of `mod/core.js`.

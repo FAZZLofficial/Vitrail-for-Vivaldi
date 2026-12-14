@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.1 (2026-12-14)
 
 - New languages: French, Spanish, Italian and Portuguese (Brazil), also for the README.
 - Start page: your name below the greeting, and a 12 or 24 hour clock.
