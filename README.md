@@ -19,7 +19,7 @@
 
 ![Start page with the Fazzl theme](docs/start-page.png)
 
-![Animated preview of the sidebar and hidden extensions](docs/preview.gif)
+![FazzlKit in motion: sidebar, hidden extensions and spring tab animations](docs/preview.webp)
 
 ## Highlights
 
@@ -91,7 +91,13 @@ time. Removing the mod leaves the theme in your list.
   next to them as `*.vk-orig`.
 - Internally, folders, files and the task are still called `vivaldikit`.
 - The pictures show a demo profile with made-up shortcuts and files.
-- FazzlKit is an unofficial personal project. It is not affiliated with or endorsed by Vivaldi Technologies.
-  "Vivaldi" and its logo are trademarks of their owner.
 
-[How it works and development](DEVELOPMENT.md) · [Changelog](CHANGELOG.md) · [Personal Use License](LICENSE)
+## Project and license
+
+FazzlKit is an independent, unofficial project by FAZZL. FAZZL does not work with Vivaldi Technologies on FazzlKit, and Vivaldi Technologies does not sponsor, endorse or support the project.
+
+FazzlKit requires a separate installation of the Vivaldi browser. The package contains only the mod and its accompanying files. The Vivaldi name identifies the compatible browser. Vivaldi's name and logo belong to their respective rights holders.
+
+FAZZL's [Personal Use License](LICENSE) covers FazzlKit material that FAZZL has the right to license. Vivaldi trademarks and other third-party material remain subject to their own terms. Vivaldi software is covered by the [Vivaldi End User License Agreement](https://vivaldi.com/privacy/vivaldi-end-user-license-agreement/).
+
+[How it works and development](DEVELOPMENT.md) · [Changelog](CHANGELOG.md)
