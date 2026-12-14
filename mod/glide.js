@@ -94,6 +94,22 @@
   let rect = null;
   const seen = new WeakSet();
   const sizes = new ResizeObserver(() => remember());
+  let webSnapshot = null;
+  let snapshotView = null;
+  let snapshotPending = false;
+  let snapshotTimer = 0;
+  function capturePanel() {
+    const view = document.querySelector("#panels-container.expanded .panel webview");
+    if (!soft() || !view || snapshotPending || !view.captureVisibleRegion) return;
+    if (snapshotView !== view) { snapshotView = view; webSnapshot = null; }
+    snapshotPending = true;
+    try {
+      view.captureVisibleRegion({ format: "png" }, (image) => {
+        snapshotPending = false;
+        if (!chrome.runtime.lastError && snapshotView === view && view.isConnected && image?.startsWith("data:image/")) webSnapshot = image;
+      });
+    } catch { snapshotPending = false; }
+  }
   function remember() {
     const group = document.querySelector("#panels-container .panel-group:not(.vk-panel-ghost)");
     if (!group) return;
@@ -107,12 +123,20 @@
   // Vivaldi drops a closed panel at once, so a copy of it leaves in its place.
   function leave(panel) {
     const container = panels();
-    // a copy of an embedded page would load it a second time
-    if (!rect || !container || panel.querySelector("webview, iframe")) return;
+    if (!rect || !container || panel.querySelector("iframe")) return;
+    const webview = panel.querySelector("webview");
+    if (webview && (!webSnapshot || snapshotView !== webview)) return;
     const ghost = document.createElement("div");
     ghost.className = "panel-group vk-panel-ghost vk-closing";
     ghost.setAttribute("aria-hidden", "true");
     const copy = panel.cloneNode(true);
+    if (webview) {
+      const replacement = document.createElement("img");
+      replacement.src = webSnapshot;
+      replacement.alt = "";
+      replacement.style.cssText = "width:100%;height:100%;object-fit:fill;display:block";
+      copy.querySelector("webview")?.replaceWith(replacement);
+    }
     for (const el of [copy, ...copy.querySelectorAll("[id]")]) el.removeAttribute("id");
     ghost.append(copy);
     container.append(ghost);
@@ -127,6 +151,7 @@
 
   let open = false; // was a panel showing at the last look
   let shown = null; // and which one
+  let shownPanel = null;
   function watch(records) {
     const gone = [];
     for (const record of records) {
@@ -137,13 +162,25 @@
     const panel = container?.querySelector(".panel-group:not(.vk-panel-ghost) .panel");
     const expanded = !!container?.classList.contains("expanded") && !!panel;
     const name = expanded ? panel.className : null;
-    if (soft() && open && !expanded && gone.length) leave(gone[0]);
+    if (soft() && open && !expanded && (gone[0] || shownPanel?.querySelector("webview"))) leave(gone[0] || shownPanel);
     if (soft() && expanded && name !== shown) {
       if (!open && !container.hasAttribute("data-vk-bar")) arrive(panel.closest(".panel-group") ?? panel, !container.classList.contains("right"));
       requestAnimationFrame(() => requestAnimationFrame(VK.guard("stagger", stagger)));
+      clearInterval(snapshotTimer);
+      snapshotView = null;
+      webSnapshot = null;
+      setTimeout(capturePanel, 700);
+      snapshotTimer = setInterval(capturePanel, 2000);
+    }
+    if (!expanded && open) {
+      clearInterval(snapshotTimer);
+      snapshotTimer = 0;
+      snapshotView = null;
+      webSnapshot = null;
     }
     open = expanded;
     shown = name;
+    shownPanel = expanded ? panel : null;
   }
 
   // Vivaldi's hidden extensions appear and vanish all at once; let them unfold from the puzzle button

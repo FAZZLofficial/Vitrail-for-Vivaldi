@@ -143,12 +143,14 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
 
 ## 6. Not tested
 
-- "Copy image" inside frames falls back to the native menu. The user confirmed copying and pasting a regular image into a real program.
-- Web panel closing: the panel disappears immediately while the container closes. The page itself cannot be cloned safely.
 - Behaviour after a real Vivaldi update (the task exists, no update seen yet).
-- Web page menus in pop-up windows: the toolbar context menu works, but the glass page menu did not appear in the test pop-up.
 
-The glass menu copied a `blob:` image as PNG in the test instance with a substituted clipboard. A 50 MiB download showed the progress ring while running. Searching selected text from the web page menu opened the expected search URL. Switching workspaces preserved twelve test tabs. The user confirmed the start page works with a custom background.
+The user confirmed the glass page menu in a pop-up, copying and pasting a regular image, and the start page with a custom background. The glass menu copied a `blob:` image as PNG in the test instance with a substituted clipboard. A 50 MiB download showed the progress ring while running. Searching selected text from the web page menu opened the expected search URL. Switching workspaces preserved twelve test tabs. Closing a web panel showed its captured image in the exit animation in the test instance.
+
+## Known limitations
+
+- Images inside frames use the native menu. Pasting such an image into another program has not been verified.
+- The web-panel exit uses the most recent image captured while it was open. If capture is unavailable, or the panel is closed before the first capture finishes, its content disappears immediately.
 
 ## Side bar and extensions: what they lean on
 - Vivaldi measures the hidden or shown bar before any mod code runs, so the slower width has to come from CSS that is
