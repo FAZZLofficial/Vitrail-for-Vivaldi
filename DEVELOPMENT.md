@@ -143,13 +143,13 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
 
 ## 6. Not tested
 
-- "Copy image" for images inside frames or `blob:` addresses, and pasting into real programs.
-- A running (large) download on Vivaldi's button: only finished test downloads were seen.
-- Web panels: no animation when they close.
+- "Copy image" inside frames falls back to the native menu. Pasting into real programs has not been tested.
+- Web panel closing: the panel disappears immediately while the container closes. The page itself cannot be cloned safely.
 - Behaviour after a real Vivaldi update (the task exists, no update seen yet).
-- Search from the web page menu (only the "command" variant was tested).
-- Web page menus in pop-up windows (the toolbar context menu was tested in a separate pop-up).
-- Workspace switching with many tabs; start page with its own background image.
+- Web page menus in pop-up windows: the toolbar context menu works, but the glass page menu did not appear in the test pop-up.
+- Start page with its own background image.
+
+The glass menu copied a `blob:` image as PNG in the test instance with a substituted clipboard. A 50 MiB download showed the progress ring while running. Searching selected text from the web page menu opened the expected search URL. Switching workspaces preserved twelve test tabs. The start page rendered its header and tiles with a themed background, but a separate custom start-page image remains unverified.
 
 ## Side bar and extensions: what they lean on
 - Vivaldi measures the hidden or shown bar before any mod code runs, so the slower width has to come from CSS that is
