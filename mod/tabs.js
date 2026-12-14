@@ -117,7 +117,12 @@
   function squeeze(copy, vertical) {
     const [start, end, size] = vertical ? ["top", "bottom", "height"] : ["left", "right", "width"];
     const slot = copy.getBoundingClientRect();
-    const others = [...copy.parentElement.querySelectorAll(".tab-position:not(.vk-ghost)"), ...document.querySelectorAll(".newtab")];
+    const tabs = [...copy.parentElement.querySelectorAll(".tab-position:not(.vk-ghost)")].map((node) => [node, node.getBoundingClientRect()]);
+    const follows = ([, rect]) => rect[start] >= slot[start] - 1;
+    // Only the direct neighbour on each side can reach into the slot, so only those are measured per frame.
+    const next = tabs.filter(follows).sort((a, b) => a[1][start] - b[1][start])[0]?.[0];
+    const previous = tabs.filter((tab) => !follows(tab)).sort((a, b) => b[1][end] - a[1][end])[0]?.[0];
+    const others = [next, previous, ...document.querySelectorAll(".newtab")].filter(Boolean);
     // sorted into before and after now, because later one of them sits exactly in the slot
     const after = new Set(others.filter((node) => node.getBoundingClientRect()[start] >= slot[start] - 1));
     const cut = () => {

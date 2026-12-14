@@ -1,4 +1,4 @@
-/* FazzlKit for Vivaldi 1.2.3 by FAZZL. Everything hangs on data-vk-* attributes of <html>; without them nothing changes.
+/* FazzlKit for Vivaldi 1.3.0 by FAZZL. Everything hangs on data-vk-* attributes of <html>; without them nothing changes.
    Colours come from Vivaldi's theme variables. #browser#browser outranks Vivaldi's own rules. */
 
 /* ---------------- window buttons */
@@ -155,26 +155,129 @@ html[data-vk-panelglass] #browser#browser #panels-container .panel-group .panel 
 }
 html[data-vk-panelglass] #browser#browser #panels-container .panel-group .panel :is(header, .toolbar, .tree-row-wrapper, .vivaldi-tree, .downloads-list) { background-color: transparent; }
 
+/* ---------------- slim scrollbars (Vivaldi's own surfaces; web pages are separate documents) */
+
+html[data-vk-scrollbars] #browser#browser ::-webkit-scrollbar { width: 9px; height: 9px; }
+html[data-vk-scrollbars] #browser#browser ::-webkit-scrollbar-track { background: transparent; }
+html[data-vk-scrollbars] #browser#browser ::-webkit-scrollbar-button { display: none; }
+html[data-vk-scrollbars] #browser#browser ::-webkit-scrollbar-thumb { border: 2.5px solid transparent; border-radius: 9px; background-clip: padding-box; background-color: color-mix(in srgb, var(--colorFg) 24%, transparent); }
+html[data-vk-scrollbars] #browser#browser ::-webkit-scrollbar-thumb:is(:hover, :active) { border-width: 1px; background-color: color-mix(in srgb, var(--colorFg) 45%, transparent); }
+
+/* the side bar scrolls without a bar, or its 9px would push the buttons off centre */
+html:is([data-vk-scrollbars], [data-vk-railglass]) #browser#browser #switch::-webkit-scrollbar { width: 0; height: 0; }
+
+/* ---------------- floating glass: side bar, popups. No blur on the bar, it sits on Vivaldi's fixed background */
+
+html[data-vk-railglass] #browser#browser #switch { position: relative; }
+html[data-vk-railglass] #browser#browser #switch::before { content: ""; position: absolute; inset: 0 3px 6px; border-radius: 14px; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--colorFg) 6%, transparent), color-mix(in srgb, var(--colorFg) 2%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorFg) 8%, transparent), inset 0 1px 0 rgb(255 255 255 / .04), 0 6px 20px rgb(0 0 0 / .22); }
+html[data-vk-railglass] #browser#browser #panels-container.left #switch::before { inset: 0 0 6px 6px; }
+html[data-vk-railglass] #browser#browser #panels-container.right #switch::before { inset: 0 6px 6px 0; }
+/* wider than Vivaldi's 40px, so the buttons sit inside the glass with room around them */
+html[data-vk-railglass] #browser#browser #panels-container #switch { width: 46px; min-width: 46px; flex-shrink: 0; }
+html[data-vk-railglass] #browser#browser #panels-container.icons { width: 52px !important; min-width: 52px; } /* or Vivaldi's 41px makes the page hop when a panel opens */
+/* a panel lying over the page: the bar keeps its width, so the page does not move at all */
+html[data-vk-railglass] #browser#browser #panels-container.overlay:not(.switcher, [data-vk-bar]) { width: 52px !important; min-width: 52px !important; }
+html[data-vk-railglass] #browser#browser #panels-container.left #switch > .toolbar { padding-left: 6px; }
+html[data-vk-railglass] #browser#browser #panels-container.right #switch > .toolbar { padding-right: 6px; }
+html[data-vk-railglass] #browser#browser #panels-container.left .panel-group:not(.vk-panel-ghost) { margin-left: 6px; }
+html[data-vk-railglass] #browser#browser #panels-container.right .panel-group:not(.vk-panel-ghost) { margin-right: 6px; }
+/* Vivaldi pins the panel to the width beside its own 40px bar; here it has to follow the room that is left */
+html[data-vk-railglass] #browser#browser #panels-container .panel-group:not(.vk-panel-ghost) .panel-collapse-guard { min-width: var(--vk-panel-w, 0px) !important; max-width: var(--vk-panel-w, 100%) !important; }
+/* the buttons above and below the bar stand in its column */
+html[data-vk-railglass] #browser#browser:has(#panels-container.left) :is(.toolbar-mainbar > .button-toolbar:has([data-name="PanelToggle"]), .toolbar-mainbar:not(:has([data-name="PanelToggle"])) > .button-toolbar:first-child, .toolbar-statusbar > .button-toolbar:first-child) { margin-left: 6px !important; } /* a maximized window resets it */
+html[data-vk-railglass] #browser#browser.maximized:has(#panels-container.left) .toolbar-statusbar > .button-toolbar:first-child { padding-left: 3px !important; }
+/* hidden extensions, while unfolded: one glass capsule beside the puzzle button instead of dark squares between the others */
+html[data-vk-hover] #browser#browser .toolbar-extensions { align-items: center; }
+html[data-vk-hover] #browser#browser .toolbar-extensions .ExtensionIcon--Hidden { order: 1; margin-inline: 0; background: color-mix(in srgb, var(--colorFg) 9%, transparent); border-radius: 0; }
+html[data-vk-hover] #browser#browser .toolbar-extensions .ExtensionIcon--Hidden:not(.ExtensionIcon--Hidden ~ .ExtensionIcon--Hidden) { border-radius: 10px 0 0 10px; }
+html[data-vk-hover] #browser#browser .toolbar-extensions .ExtensionToggleIcon { order: 2; margin-inline: 0; }
+html[data-vk-hover] #browser#browser .toolbar-extensions .ExtensionToggleIcon--Expanded { background: color-mix(in srgb, var(--colorFg) 9%, transparent); border-radius: 0 10px 10px 0; }
+html[data-vk-hover] #browser#browser .toolbar-extensions :is(.ExtensionIcon--Hidden, .ExtensionToggleIcon--Expanded) > button { background: transparent; }
+html[data-vk-hover] #browser#browser .toolbar-extensions :is(.ExtensionIcon--Hidden, .ExtensionToggleIcon) > button:hover { background: color-mix(in srgb, var(--colorFg) 14%, transparent); }
+.vk-ext-ghost { pointer-events: none; }
+
+/* opening and closing a panel: the page moves with it in one go, the 6px gap beside it included */
+html[data-vk-anim][data-vk-panels] #browser#browser #panels-container.icons:not([data-vk-bar]) { transition: width .3s cubic-bezier(.4, 0, .2, 1) !important; }
+html[data-vk-anim][data-vk-panels] #browser#browser #panels-container.expanded:not([data-vk-bar], .resizing) { transition: width .3s cubic-bezier(.22, 1, .36, 1) !important; }
+html[data-vk-anim][data-vk-panels] #browser#browser #panels-container.icons + #webview-container #webpage-stack { transition: margin .3s cubic-bezier(.4, 0, .2, 1); }
+html[data-vk-anim][data-vk-panels] #browser#browser #panels-container.expanded:not(.resizing) + #webview-container #webpage-stack { transition: margin .3s cubic-bezier(.22, 1, .36, 1); }
+
+/* over the page or hiding, Vivaldi would take the bar out of the layout and the page would jump by its width */
+html[data-vk-railglass] #browser#browser.auto-hide-off #panels-container:is(.overlay, .switcher) { position: relative !important; }
+html[data-vk-anim][data-vk-panels] #browser#browser #panels-container.switcher + #webview-container #webpage-stack { transition: margin .34s cubic-bezier(.4, 0, .2, 1); }
+
+/* showing and hiding the whole bar: the width is slower than Vivaldi's blink, and the buttons slide past the window edge */
+html[data-vk-anim][data-vk-panels] #browser#browser #panels-container[data-vk-bar] { min-width: 0 !important; overflow: hidden; transition: width .46s cubic-bezier(.34, 1.3, .64, 1) !important; }
+html[data-vk-anim][data-vk-panels] #browser#browser #panels-container[data-vk-bar].icons { width: 52px !important; }
+html[data-vk-anim][data-vk-panels] #browser#browser #panels-container.switcher { overflow: hidden; transition: width .34s cubic-bezier(.4, 0, .2, 1) !important; }
+html[data-vk-anim][data-vk-panels] #browser#browser #panels-container[data-vk-bar] #switch { transition: translate .46s cubic-bezier(.34, 1.4, .64, 1) !important; }
+html[data-vk-anim][data-vk-panels] #browser#browser #panels-container.switcher #switch { translate: -52px 0; transition: translate .34s cubic-bezier(.4, 0, .2, 1), visibility 0s .34s !important; }
+html[data-vk-anim][data-vk-panels] #browser#browser #panels-container.switcher.right #switch { translate: 52px 0; }
+html[data-vk-railglass] #browser#browser:has(#panels-container.left) button.vivaldi { margin-left: 9px; }
+html[data-vk-railglass] #browser#browser #switch > .toolbar { position: relative; z-index: 1; width: 100%; align-items: center; padding-top: 4px; }
+html[data-vk-railglass] #browser#browser :is(.button-popup:not(.download-popout), .quick-command-container) {
+  border-radius: 14px;
+  background-color: color-mix(in srgb, var(--colorBg) 68%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid color-mix(in srgb, var(--colorFg) 14%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), 0 18px 50px rgb(0 0 0 / .4), 0 2px 8px rgb(0 0 0 / .25); }
+html[data-vk-railglass] #browser#browser .button-popup:not(.download-popout) > div { background-color: transparent; }
+html[data-vk-railglass] #browser#browser .toolbar-mainbar .UrlBar-AddressField:not(:focus-within) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorFg) 10%, transparent), inset 0 1px 0 rgb(255 255 255 / .07); }
+
+/* inside the side panel, one style for field, sorting and rows */
+html[data-vk-panelglass] #browser#browser #panels-container .panel :is(header input, .sortselector) { border-radius: 10px; }
+html[data-vk-panelglass] #browser#browser #panels-container .panel .sortselector { background-color: color-mix(in srgb, var(--colorBg) 40%, transparent); }
+html[data-vk-panelglass] #browser#browser #panels-container .panel .tree-row { border-radius: 8px; }
+#panels-container .vk-panel-ghost { position: absolute !important; z-index: 40; overflow: hidden; }
+#browser #panels-container:has(> .vk-panel-ghost) { overflow: visible; z-index: 40; }
+
+/* ---------------- hover and press */
+
+html[data-vk-hover] #browser#browser #switch .button-toolbar > button { border-radius: 10px; }
+html[data-vk-hover][data-vk-anim] #browser#browser :is(#switch, .toolbar-statusbar) .button-toolbar > button { transition: background-color .18s ease, translate .2s cubic-bezier(.3,1.5,.5,1), scale .14s ease; }
+html[data-vk-hover][data-vk-anim] #browser#browser #switch .button-toolbar > button > * { transition: scale .2s cubic-bezier(.3,1.6,.5,1); }
+html[data-vk-hover] #browser#browser :is(#switch, .toolbar-statusbar) .button-toolbar:not(.active, .toolbar-spacer-flexible, .toolbar-divider) > button:hover:not(:disabled) { background-color: color-mix(in srgb, var(--colorFg) 13%, transparent); }
+html[data-vk-hover][data-vk-anim] #browser#browser :is(#switch, .toolbar-statusbar) .button-toolbar:not(.toolbar-spacer-flexible, .toolbar-divider) > button:hover:not(:disabled) { translate: 0 -1px; }
+html[data-vk-hover][data-vk-anim] #browser#browser #switch .button-toolbar:not(.toolbar-spacer-flexible, .toolbar-divider) > button:hover > * { scale: 1.14; }
+html[data-vk-hover][data-vk-anim] #browser#browser #panels-container .panel .tree-row { transition: background-color .15s ease; }
+html[data-vk-hover] #browser#browser #panels-container .panel .tree-row:not(.tree-row-selected):hover { background-color: color-mix(in srgb, var(--colorFg) 9%, transparent); }
+html[data-vk-hover] #browser#browser .startpage-navigation-group .button-startpage { border-radius: 10px; }
+html[data-vk-hover] #browser#browser .startpage-navigation-group .button-startpage:not(.active):hover { background-color: color-mix(in srgb, var(--colorFg) 11%, transparent); }
+
+/* ---------------- gliding marker (glide.js) */
+
+.vk-marker { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 10px; pointer-events: none;
+  background: color-mix(in srgb, var(--colorHighlightBg) 45%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorFg) 16%, transparent), 0 3px 10px rgb(0 0 0 / .25); }
+html[data-vk-anim] .vk-marker { transition: transform .34s cubic-bezier(.3,1.25,.4,1), width .34s cubic-bezier(.3,1.25,.4,1), height .2s ease; }
+#browser#browser [data-vk-marked] .button-toolbar.active > button, #browser#browser [data-vk-marked] .button-startpage.active { background-color: transparent; box-shadow: none; }
+#browser#browser [data-vk-marked] > :is(.toolbar, .editable-title-container, .button-startpage) { position: relative; z-index: 1; }
+#browser .startpage-navigation-group[data-vk-marked] { position: relative; }
+
 /* ---------------- download button and card */
 
-.vk-downloads { position: relative; flex: none; }
-.vk-downloads > button { position: relative; width: 34px; padding: 0; display: grid; place-items: center; }
-.vk-downloads svg, .vk-dl-tool svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[data-vk-dl] { position: relative; --downloadInProgress: 0 !important; }
+html[data-vk-takeover] .download-popout:not([data-vk-stuck]) { opacity: 0 !important; pointer-events: none !important; animation: none !important; }
+.vk-dl-check svg, .vk-dl-tool svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vk-dl-tool svg { width: 17px; height: 17px; }
 .vk-dl-ring { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 26px; height: 26px; border-radius: 50%; opacity: 0; pointer-events: none;
   background: conic-gradient(var(--colorHighlightBg) var(--vk-done, 0%), color-mix(in srgb, var(--colorFg) 16%, transparent) 0);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
-.vk-downloads.vk-busy .vk-dl-ring { opacity: 1; }
-.vk-downloads.vk-busy svg { color: var(--colorHighlightBg); }
+[data-vk-busy] > .vk-dl-ring { opacity: 1; }
+[data-vk-busy] > button { color: var(--colorHighlightBg); }
 .vk-dl-check { position: absolute; left: calc(50% + 3px); top: calc(50% - 13px); width: 12px; height: 12px; border-radius: 50%; display: grid; place-items: center; background: #28c840; color: #fff; box-shadow: 0 0 0 1.5px var(--colorBg); opacity: 0; scale: .3; pointer-events: none; }
-.vk-downloads .vk-dl-check svg { width: 9px; height: 9px; stroke-width: 3.6; }
-.vk-downloads.vk-done .vk-dl-check { opacity: 1; scale: 1; }
+[data-vk-dl] .vk-dl-check svg { width: 9px; height: 9px; stroke-width: 3.6; }
+[data-vk-done] > .vk-dl-check { opacity: 1; scale: 1; }
 html[data-vk-anim] .vk-dl-check { transition: opacity .2s ease, scale .3s cubic-bezier(.3,1.8,.5,1); }
 
 /* the closing copy of the suggestion list must not replay its opening animation */
 .vk-closing, .vk-closing * { animation: none !important; transition: none !important; pointer-events: none !important; scrollbar-width: none !important; }
 .vk-closing *::-webkit-scrollbar { display: none !important; }
 
-.vk-menu.vk-dl-pop { width: 340px; min-width: 340px; padding: 8px; z-index: 2147483000; -webkit-app-region: no-drag; transform-origin: top right; }
+.vk-menu.vk-dl-pop { width: 340px; min-width: 340px; padding: 8px; z-index: 2147483000; -webkit-app-region: no-drag; }
 .vk-dl-head { padding: 4px 8px 8px; font-weight: 600; }
 .vk-dl-list { max-height: min(420px, 60vh); overflow-y: auto; }
 .vk-dl-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 9px; }
@@ -231,13 +334,9 @@ html[data-vk-anim] #browser#browser .startpage .SpeedDials-Wrapper { animation: 
 
 @keyframes vk-pop { from { opacity: 0; scale: .96; translate: 0 -6px; } }
 @keyframes vk-fade { from { opacity: 0; } }
-@keyframes vk-slide-left { from { opacity: 0; translate: -18px 0; } }
-@keyframes vk-slide-right { from { opacity: 0; translate: 18px 0; } }
 
 html[data-vk-menus][data-vk-anim] #browser#browser :is(.button-popup, .OmniDropdown, .quick-command-container, .calendar-popup) { animation: vk-pop .18s cubic-bezier(.2,.9,.3,1.2); }
 html[data-vk-menus][data-vk-anim] #browser#browser .modal-wrapper { animation: vk-fade .18s ease; }
-html[data-vk-panels][data-vk-anim] #browser#browser #panels-container.left .panel-group { animation: vk-slide-left .22s cubic-bezier(.2,.8,.3,1); }
-html[data-vk-panels][data-vk-anim] #browser#browser #panels-container.right .panel-group { animation: vk-slide-right .22s cubic-bezier(.2,.8,.3,1); }
 
 /* ---------------- loading */
 
@@ -327,6 +426,69 @@ html:is([data-vk-menutint="dark"], [data-vk-menutint="light"]) .vk-menu {
 html[data-vk-menutint="dark"] .vk-menu { --colorFg: #fff; --colorBg: #1c1c1e; --colorHighlightBg: rgb(255 255 255 / .18); --colorHighlightFg: #fff; background: rgb(28 28 30 / .5); }
 html[data-vk-menutint="light"] .vk-menu { --colorFg: #1c1c1e; --colorBg: #fff; --colorHighlightBg: rgb(0 0 0 / .1); --colorHighlightFg: #000; background: rgb(255 255 255 / .58); }
 
+/* ---------------- Vivaldi's own settings pages: cards and switches.
+   No transform, filter or overflow on the cards: popups inside them are positioned against the window. */
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-sidebar { margin: 8px; border: 1px solid color-mix(in srgb, var(--colorFg) 12%, transparent); border-radius: 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--colorFg) 9%, transparent), color-mix(in srgb, var(--colorFg) 3%, transparent)); box-shadow: 0 6px 18px rgb(0 0 0 / .18); }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-navigation .button-category:not(.category-selected):hover { background-color: color-mix(in srgb, var(--colorFg) 8%, transparent); }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content { background-color: transparent; background-image: radial-gradient(120% 70% at 80% -10%, color-mix(in srgb, var(--colorHighlightBg) 14%, transparent), transparent 60%); }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section h2 { font-size: 20px; text-transform: none; letter-spacing: 0; border: 0; }
+
+/* Vivaldi packs its blocks as 220px inline boxes; a grid gives them room and equal heights */
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section > div:not(.setting-group):not(.sync-setup):has(> .setting-group) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 12px; margin-bottom: 12px; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section > div:not(.setting-group):not(.sync-setup):has(> .setting-group) > * { grid-column: 1 / -1; min-width: 0; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section > div:not(.setting-group):not(.sync-setup):has(> .setting-group) > .setting-group:not(.unlimited):not(.setting-group-double) { grid-column: auto; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section > div:not(.setting-group):not(.sync-setup):has(> .setting-group) > :empty { display: none; }
+/* Vivaldi wraps some blocks once more; the wrapper steps aside so they join the grid */
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section > div:not(.setting-group):not(.sync-setup):has(> .setting-group) > :is(span, div:not([class])):has(> .setting-group) { display: contents; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section > div:not(.setting-group):not(.sync-setup):has(> .setting-group) > :is(span, div:not([class])) > :is(:not(.setting-group), .unlimited, .setting-group-double) { grid-column: 1 / -1; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section > div:not(.setting-group):not(.sync-setup):has(> .setting-group) > :is(span, div:not([class])) > .setting-group { margin: 0; }
+
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section .setting-group:not(:empty):not(:has(h2)),
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section > div:not(.setting-group) > .setting-single,
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) > div > .setting-group:not(:empty) { box-sizing: border-box; width: auto; max-width: none; margin: 0 0 12px; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--colorFg) 10%, transparent); border-radius: 14px; background-color: color-mix(in srgb, var(--colorFg) 5%, transparent); box-shadow: inset 0 1px 0 rgb(255 255 255 / .05); transition: border-color .2s; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section .setting-group:not(:empty):not(:has(h2)):hover,
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section > div:not(.setting-group) > .setting-single:hover,
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) > div > .setting-group:not(:empty):hover { border-color: color-mix(in srgb, var(--colorFg) 22%, transparent); }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section > div:not(.setting-group):not(.sync-setup):has(> .setting-group) > .setting-group, html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section > div:not(.setting-group):not(.sync-setup):has(> .setting-group) > .setting-single { margin: 0; }
+/* where the page title sits inside the only block, its content is the card */
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section > .setting-group:has(h2) > .setting-single { box-sizing: border-box; display: block; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--colorFg) 10%, transparent); border-radius: 14px; background-color: color-mix(in srgb, var(--colorFg) 5%, transparent); }
+/* a block inside a card stays flat */
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section .setting-group .setting-group:not(:empty):not(:has(h2)),
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section .setting-group .setting-group:not(:empty):not(:has(h2)):hover { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-group h3 { margin: 0 0 10px; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-group > .setting-single { margin-inline: -8px; padding-inline: 8px; border-radius: 8px; transition: background-color .15s; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-group > .setting-single:hover { background-color: color-mix(in srgb, var(--colorFg) 6%, transparent); }
+
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) :is(.setting-group, .setting-single) label > input[type="checkbox"]:not(:is(.VivaldiList, .vivaldi-tree, .master-detail-wrapper, .menu-lists, .setting-cookies, table, [role=grid]) input) { flex: none; width: 34px !important; height: 20px !important; min-width: 34px; appearance: none !important; border: 0 !important; border-radius: 10px !important; box-shadow: none !important; background: radial-gradient(circle closest-side, #fff 92%, transparent) left 3px center / 14px 14px no-repeat, color-mix(in srgb, var(--colorFg) 24%, transparent) !important; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) :is(.setting-group, .setting-single) label > input[type="checkbox"]:not(:is(.VivaldiList, .vivaldi-tree, .master-detail-wrapper, .menu-lists, .setting-cookies, table, [role=grid]) input):checked { background: radial-gradient(circle closest-side, #fff 92%, transparent) right 3px center / 14px 14px no-repeat, var(--colorHighlightBg) !important; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) :is(.setting-group, .setting-single) label > input[type="checkbox"]:not(:is(.VivaldiList, .vivaldi-tree, .master-detail-wrapper, .menu-lists, .setting-cookies, table, [role=grid]) input):indeterminate { background: radial-gradient(circle closest-side, #fff 92%, transparent) center / 14px 14px no-repeat, color-mix(in srgb, var(--colorFg) 40%, transparent) !important; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) :is(.setting-group, .setting-single) label > input[type="checkbox"]:not(:is(.VivaldiList, .vivaldi-tree, .master-detail-wrapper, .menu-lists, .setting-cookies, table, [role=grid]) input):disabled { opacity: .45; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) :is(.setting-group, .setting-single) label > input[type="checkbox"]:not(:is(.VivaldiList, .vivaldi-tree, .master-detail-wrapper, .menu-lists, .setting-cookies, table, [role=grid]) input):focus-visible { outline: 2px solid var(--colorHighlightBg); outline-offset: 2px; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) :is(.setting-group, .setting-single) label > input[type="checkbox"]:not(:is(.VivaldiList, .vivaldi-tree, .master-detail-wrapper, .menu-lists, .setting-cookies, table, [role=grid]) input)::before, html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) :is(.setting-group, .setting-single) label > input[type="checkbox"]:not(:is(.VivaldiList, .vivaldi-tree, .master-detail-wrapper, .menu-lists, .setting-cookies, table, [role=grid]) input)::after { display: none !important; }
+html[data-vk-anim][data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) :is(.setting-group, .setting-single) label > input[type="checkbox"]:not(:is(.VivaldiList, .vivaldi-tree, .master-detail-wrapper, .menu-lists, .setting-cookies, table, [role=grid]) input) { transition: background-position .2s cubic-bezier(.3,1.3,.5,1), background-color .18s; }
+
+/* the theme editor puts its blocks side by side without a gap */
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .Themes-Tabs :has(> .setting-group ~ .setting-group) { display: flex; flex-wrap: wrap; gap: 12px; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .Themes-Tabs :has(> .setting-group ~ .setting-group) > .setting-group:not(:empty):not(:has(h2)) { flex: 1 1 220px; margin: 0; }
+/* the switch is wider than Vivaldi's checkbox: what hangs below a title moves along with it */
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-single > label:has(> input[type="checkbox"]:not(:is(.VivaldiList, .vivaldi-tree, .master-detail-wrapper, .menu-lists, .setting-cookies, table, [role=grid]) input)) ~ .info { margin-left: 43px; }
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-group > .setting-single.pad-left { padding-left: 32px; }
+/* long button texts wrap instead of sticking out of their card */
+html[data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-group :is(input[type="button"], input[type="submit"], .setting-single > button) { max-width: 100%; height: auto; min-height: 28px; white-space: normal; }
+/* the first cards of a page rise in; nothing keeps a transform afterwards */
+html[data-vk-anim][data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section:nth-of-type(-n+2) > div > :nth-child(-n+8),
+html[data-vk-anim][data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section:nth-of-type(-n+2) > div > span > :nth-child(-n+8) { animation: vk-set-in .32s cubic-bezier(.2,.8,.3,1) backwards; }
+html[data-vk-anim][data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section:nth-of-type(-n+2) > div > :nth-child(2) { animation-delay: 30ms; }
+html[data-vk-anim][data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section:nth-of-type(-n+2) > div > :nth-child(3) { animation-delay: 60ms; }
+html[data-vk-anim][data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section:nth-of-type(-n+2) > div > :nth-child(4) { animation-delay: 90ms; }
+html[data-vk-anim][data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section:nth-of-type(-n+2) > div > :nth-child(5) { animation-delay: 120ms; }
+html[data-vk-anim][data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section:nth-of-type(-n+2) > div > :nth-child(6) { animation-delay: 150ms; }
+html[data-vk-anim][data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section:nth-of-type(-n+2) > div > :nth-child(7) { animation-delay: 180ms; }
+html[data-vk-anim][data-vk-settingslook] #browser#browser .vivaldi-settings .settings-content:not(.vk-active) .setting-section:nth-of-type(-n+2) > div > :nth-child(8) { animation-delay: 210ms; }
+/* search results rebuild while typing; they must not rise in again with every letter */
+#browser#browser .vivaldi-settings:has(.settings-search:not(:placeholder-shown)) .setting-section * { animation-name: none !important; }
+@keyframes vk-set-in { from { opacity: 0; transform: translateY(8px); } }
+
 /* ---------------- settings page */
 .vk-tabdemo { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--colorFg) 5%, transparent); }
 .vk-demo-strip { flex-basis: 100%; display: flex; gap: 4px; padding: 6px; overflow: hidden; border-radius: 12px; background: var(--colorBg); }
@@ -349,7 +511,7 @@ html[data-vk-menutint="light"] .vk-menu { --colorFg: #1c1c1e; --colorBg: #fff; -
 .vk-title strong { font-size: 19px; }
 .vk-title small { opacity: .6; }
 .vk-tabs { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--colorFg) 7%, var(--colorBg)); }
-.vk-tabs button { flex: 1 0 auto; height: 30px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--colorFg); font: inherit; }
+.vk-tabs button { flex: 1 0 auto; height: 30px; padding: 0 8px; border: 0; border-radius: 9px; background: transparent; color: var(--colorFg); font: inherit; }
 .vk-tabs button:hover { background: color-mix(in srgb, var(--colorFg) 9%, transparent); }
 .vk-tabs button[aria-selected="true"] { background: var(--colorHighlightBg); color: var(--colorHighlightFg); font-weight: 600; }
 html[data-vk-anim] .vk-tabs button { transition: background-color .15s ease; }
@@ -389,3 +551,18 @@ dialog.vk-overlay { width: min(720px, 92vw); max-height: 86vh; overflow: auto; p
 dialog.vk-overlay::backdrop { background: rgb(0 0 0 / .45); }
 dialog.vk-overlay .vk-close { display: block; margin: 12px 20px 0 auto; }
 html[data-vk-anim] dialog.vk-overlay[open] { animation: vk-pop .2s cubic-bezier(.2,.9,.3,1.2); }
+
+.vk-update-toast {
+  position: fixed; z-index: 9999; inset: auto 16px 36px auto;
+  max-width: calc(100vw - 32px); padding: 14px; border: 1px solid var(--colorBorder);
+  border-radius: var(--radius, 10px); color: var(--colorFg); background: var(--colorBg);
+  box-shadow: 0 12px 32px rgb(0 0 0 / .28);
+}
+.vk-update-toast p, .vk-update-box p { margin: 0 0 9px; }
+.vk-update-box p:empty { display: none; }
+:is(.vk-update-toast, .vk-update-box) :is(button, a) {
+  display: inline-block; margin: 0 6px 4px 0; padding: 5px 9px;
+  border: 1px solid var(--colorBorder); border-radius: 6px;
+  background: var(--colorBgLight); color: inherit; text-decoration: none; cursor: pointer;
+}
+:is(.vk-update-toast, .vk-update-box) a { background: var(--colorHighlightBg); color: var(--colorHighlightFg); }

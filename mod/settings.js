@@ -170,7 +170,10 @@
           check("Glass menu on web pages and in text fields too", "motion.pagemenu", "Extensions, spelling and rare entries are under “More options”."),
           select("Kind of glass", "motion.menutint", [["theme", "Theme colours"], ["dark", "Clear glass, dark"], ["light", "Clear glass, light"]])),
         card("Surfaces",
-          check("Glass side panels", "motion.panelglass", "Bookmarks, downloads, history, notes and translate are half transparent.")),
+          check("Glass side panels", "motion.panelglass", "Bookmarks, downloads, history, notes and translate are half transparent."),
+          check("Glass side bar and popups", "motion.railglass", "The side bar, popups and quick commands float as glass."),
+          check("Slim scrollbars", "motion.scrollbars", "In Vivaldi itself; web pages keep theirs."),
+          check("Modern Vivaldi settings", "motion.settingslook", "Cards and switches on Vivaldi's own settings pages.")),
       ]],
       ["motion", "Animations", [
         card("Animations",
@@ -180,11 +183,12 @@
           check("Glowing loading indicator", "motion.loading"),
           check("Glowing address field while typing", "motion.address"),
           check("Soft buttons with a press effect", "motion.hover"),
-          check("Open the side panel softly", "motion.panels")),
+          check("Open and close the side panel softly", "motion.panels"),
+          check("Gliding marker", "motion.marker", "Slides to the chosen panel and start page group.")),
       ]],
       ["downloads", "Downloads", [
-        card("Button next to the address field",
-          check("Show download button", "downloads.button"),
+        card("Vivaldi's download button",
+          check("FazzlKit's card and progress ring", "downloads.button", "Move or remove the button with a right click on the toolbar → Customize."),
           check("Open briefly for a new download", "downloads.popup")),
       ]],
       ["backup", "Backup", [
@@ -193,6 +197,11 @@
           actions()),
         card("Help",
           el("p", { className: "vk-hint" }, t("Everything off and on again: Ctrl+Alt+Shift+K."))),
+      ]],
+      ["updates", "Updates", [
+        card("FazzlKit updates",
+          check("Check at startup", "updates.onStart"),
+          VK.updates.settings())
       ]],
     ];
   }

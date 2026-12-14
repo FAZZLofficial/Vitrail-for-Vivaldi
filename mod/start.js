@@ -70,7 +70,7 @@
     if (changed) tick();
   }
 
-  VK.onDom(ensure);
+  VK.onFrame(ensure);
   let timer = 0;
   const run = VK.guard("clock", () => {
     clearTimeout(timer);

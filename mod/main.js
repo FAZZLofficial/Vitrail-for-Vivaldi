@@ -32,12 +32,45 @@
     const onTab = (windowId, fn) => () => activeTab(windowId).then((tab) => fn(tab.id));
     const newTab = (windowId, url, active) => chrome.tabs.create({ windowId, url, active });
 
-    async function copyImage(view, src) {
-      const bitmap = await view.createImageBitmap(await (await view.fetch(src)).blob());
-      const canvas = new view.OffscreenCanvas(bitmap.width, bitmap.height);
-      canvas.getContext("2d").drawImage(bitmap, 0, 0);
-      const png = await canvas.convertToBlob({ type: "image/png" });
-      await view.navigator.clipboard.write([new view.ClipboardItem({ "image/png": png })]);
+    // Draws what `source` shows into a PNG; the clipboard takes no other picture format.
+    const toPng = (view, source, width, height, x = 0, y = 0, sw = width, sh = height) => {
+      const canvas = new view.OffscreenCanvas(Math.round(width), Math.round(height));
+      canvas.getContext("2d").drawImage(source, x, y, sw, sh, 0, 0, canvas.width, canvas.height);
+      return canvas.convertToBlob({ type: "image/png" });
+    };
+
+    // The original file. An <img> decodes it, which also reads SVG.
+    async function fromFile(view, src) {
+      const response = await view.fetch(src, { credentials: "include" });
+      if (!response.ok) throw new Error(`${response.status} for ${src}`);
+      const url = view.URL.createObjectURL(await response.blob());
+      try {
+        const image = new view.Image();
+        image.src = url;
+        await image.decode();
+        return await toPng(view, image, image.naturalWidth || 512, image.naturalHeight || 512);
+      } finally { view.URL.revokeObjectURL(url); }
+    }
+
+    // Some sites hand the file to nobody but their own page. Then it is cut out of what is on screen.
+    async function fromScreen(view, src) {
+      const page = view.document.querySelector(".webpageview.active.visible webview");
+      const code = `(()=>{const i=[...document.images].find((i)=>i.currentSrc===${JSON.stringify(src)}||i.src===${JSON.stringify(src)});if(!i)return null;const r=i.getBoundingClientRect();return[r.x,r.y,r.width,r.height,innerWidth,innerHeight]})()`;
+      const [rect] = await new Promise((done) => page.executeScript({ code }, (result) => done(result ?? [])));
+      if (!rect) throw new Error(`cannot copy ${src}`);
+      const shot = await new Promise((done) => page.captureVisibleRegion({ format: "png" }, done));
+      const bitmap = await view.createImageBitmap(await (await view.fetch(shot)).blob());
+      const [x, y, width, height, pageWidth, pageHeight] = rect;
+      const scale = bitmap.width / pageWidth;
+      const left = Math.max(x, 0), top = Math.max(y, 0);
+      const w = (Math.min(x + width, pageWidth) - left) * scale, h = (Math.min(y + height, pageHeight) - top) * scale;
+      return toPng(view, bitmap, w, h, left * scale, top * scale, w, h);
+    }
+
+    function copyImage(view, src) {
+      // write() is called at once, while the window still has the focus it needs; the picture follows
+      const png = fromFile(view, src).catch(() => fromScreen(view, src));
+      return view.navigator.clipboard.write([new view.ClipboardItem({ "image/png": png })]);
     }
 
     async function search(windowId, text) {

@@ -11,6 +11,13 @@ param(
 $ErrorActionPreference = "Stop"
 $utf8 = New-Object Text.UTF8Encoding $false
 $mark = "<!-- vivaldikit -->"
+$AppRoot = [IO.Path]::GetFullPath($AppRoot)
+$InstallDir = [IO.Path]::GetFullPath($InstallDir)
+$mutex = [Threading.Mutex]::new($false, 'Local\FazzlKit.Install')
+$locked = $false
+try {
+    try { $locked = $mutex.WaitOne(30000) } catch [Threading.AbandonedMutexException] { $locked = $true }
+    if (-not $locked) { throw 'Another FazzlKit installation is in progress.' }
 
 function Write-Info($text) { if (-not $Quiet) { $text } }
 
@@ -37,7 +44,7 @@ if (-not (Test-Path $mod)) { throw "mod folder not found next to $PSScriptRoot" 
 if ([IO.Path]::GetFullPath($PSScriptRoot) -ne [IO.Path]::GetFullPath($InstallDir)) {
     New-Item -ItemType Directory -Force "$InstallDir\mod" | Out-Null
     Copy-Item "$mod\*" "$InstallDir\mod" -Force
-    Copy-Item "$PSScriptRoot\install.ps1", "$PSScriptRoot\uninstall.ps1" $InstallDir -Force
+    Copy-Item "$PSScriptRoot\install.ps1", "$PSScriptRoot\uninstall.ps1", "$PSScriptRoot\update.ps1" $InstallDir -Force
 }
 
 # The Fazzl theme: ask once per manual run. The mod reads the answer at the next Vivaldi start.
@@ -64,7 +71,7 @@ foreach ($version in Get-ChildItem $AppRoot -Directory) {
     else { [IO.File]::WriteAllText("$ui\vivaldikit\theme.json", '{"run":null}', $utf8) }
 
     $tags = @('<link rel="stylesheet" href="vivaldikit/vivaldikit.css" />') +
-        ("core", "lang", "tabs", "page", "start", "menu", "dropdown", "downloads", "settings", "theme" | ForEach-Object { "<script src=`"vivaldikit/$_.js`"></script>" })
+        ("core", "lang", "tabs", "page", "start", "menu", "dropdown", "downloads", "glide", "updates", "settings", "theme" | ForEach-Object { "<script src=`"vivaldikit/$_.js`"></script>" })
     Add-Hook $window "</body>" $tags $version.Name
     # main.html runs Vivaldi's own code; our hook has to be there before it.
     Add-Hook (Join-Path $ui "main.html") '<script src="background-common-bundle.js">' @('<script src="vivaldikit/main.js"></script>') $version.Name
@@ -72,6 +79,13 @@ foreach ($version in Get-ChildItem $AppRoot -Directory) {
 if (-not $found) { throw "no Vivaldi version found under $AppRoot" }
 
 if (-not $NoTask) {
+    $protocol = 'HKCU:\Software\Classes\fazzlkit-update'
+    $command = "$protocol\shell\open\command"
+    New-Item -Path $command -Force | Out-Null
+    Set-Item -Path $protocol -Value 'URL:FazzlKit update'
+    New-ItemProperty -Path $protocol -Name 'URL Protocol' -Value '' -PropertyType String -Force | Out-Null
+    # Deliberately omit %1: URLs cannot supply a path, command, or arguments.
+    Set-Item -Path $command -Value ('"{0}\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{1}\update.ps1" -AppRoot "{2}" -Interactive' -f $env:SystemRoot, $InstallDir, $AppRoot.TrimEnd('\'))
     $action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\conhost.exe" `
         -Argument "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$InstallDir\install.ps1`" -Quiet"
     $logon = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
@@ -81,3 +95,7 @@ if (-not $NoTask) {
     Write-Info "task 'VivaldiKit Repatch' registered"
 }
 Write-Info "Done. Restart Vivaldi (or open a new window) to see FazzlKit."
+} finally {
+    if ($locked) { $mutex.ReleaseMutex() }
+    $mutex.Dispose()
+}

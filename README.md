@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.3-8b5cf6" alt="Version 1.2.3">
+  <img src="https://img.shields.io/badge/version-1.3.0-8b5cf6" alt="Version 1.3.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2f6bff" alt="Windows">
   <img src="https://img.shields.io/badge/Vivaldi-8.3-ef3939" alt="Vivaldi 8.3">
   <img src="https://img.shields.io/badge/language-EN%20%7C%20DE-14b8a6" alt="English and German">
@@ -18,6 +18,8 @@
 </p>
 
 ![Start page with the Fazzl theme](docs/start-page.png)
+
+![Animated preview of the sidebar and hidden extensions](docs/preview.gif)
 
 ## Highlights
 
@@ -39,6 +41,10 @@ A new **FazzlKit** entry in Vivaldi's settings, with a tab per area and a live p
 |:---:|:---:|
 | <img src="docs/settings.png" alt="Settings: window buttons" width="440"> | <img src="docs/settings-tabs.png" alt="Settings: tabs" width="440"> |
 
+| Vivaldi settings | Hidden extensions |
+|:---:|:---:|
+| <img src="docs/vivaldi-settings.png" alt="Vivaldi's settings with the FazzlKit card design" width="440"> | <img src="docs/extensions.png" alt="Hidden extensions unfolded beside the puzzle button" width="440"> |
+
 ## Features
 
 | | |
@@ -47,7 +53,9 @@ A new **FazzlKit** entry in Vivaldi's settings, with a tab per area and a live p
 | **Context menu** | Glass, in the browser, on web pages and in text fields; theme colours or neutral clear glass |
 | **Animations** | Opening and closing tabs, loading indicator, new pages, menus, suggestions, side panel |
 | **Start page** | Logo, clock, date and greeting, all centred, calm mode, new shortcut via right click |
-| **Downloads** | Button next to the address field with a card, progress ring and check mark |
+| **Downloads** | Vivaldi's own download button with a card, progress ring and check mark |
+| **Side bar** | Glass bar and popups, gliding marker, slim scrollbars, hover effects |
+| **Vivaldi settings** | Vivaldi's own settings pages with cards, switches and a glass sidebar |
 | **Fazzl theme** | Dark blue theme with its own background, installed with the mod |
 | **Backup** | Export and import your settings as a file, in any folder |
 | **Languages** | English (default) and German |
@@ -60,7 +68,8 @@ A new **FazzlKit** entry in Vivaldi's settings, with a tab per area and a live p
 4. Restart Vivaldi.
 
 A scheduled task (`VivaldiKit Repatch`) puts the mod back in after Vivaldi updates itself.
-To upgrade, unpack the new version and run `install.cmd` again.
+
+FazzlKit checks the project's public GitHub releases when Vivaldi starts. Choose **Install update** in the notification or open **FazzlKit → Updates** for a manual check. Confirm the Windows prompt, then restart Vivaldi after installation. You can turn off the start-up check on the same page. While the repository is private, use a GitHub account with access to download the ZIP and run `install.cmd` manually.
 
 ## Use
 
@@ -85,4 +94,4 @@ time. Removing the mod leaves the theme in your list.
 - FazzlKit is an unofficial personal project. It is not affiliated with or endorsed by Vivaldi Technologies.
   "Vivaldi" and its logo are trademarks of their owner.
 
-[How it works and development](DEVELOPMENT.md) · [Changelog](CHANGELOG.md)
+[How it works and development](DEVELOPMENT.md) · [Changelog](CHANGELOG.md) · [Personal Use License](LICENSE)

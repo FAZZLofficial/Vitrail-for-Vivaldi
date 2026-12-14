@@ -19,7 +19,7 @@
     VK.guard("loading", mark)();
   });
   chrome.tabs.onRemoved.addListener((id) => loading.delete(id));
-  VK.onDom(() => { if (loading.size) mark(); });
+  VK.onFrame(() => { if (loading.size) mark(); });
 
   function open(id) {
     if (!VK.animations() || !VK.settings.motion.pageopen) return;
@@ -46,7 +46,7 @@
     try { view.executeScript({ code: LISTEN, runAt: "document_start" }, () => void chrome.runtime.lastError); }
     catch { /* not attached to a page yet; the next load tries again */ }
   };
-  VK.onDom(() => {
+  VK.onFrame(() => {
     for (const view of document.querySelectorAll("webview")) {
       if (watched.has(view)) continue;
       watched.add(view);

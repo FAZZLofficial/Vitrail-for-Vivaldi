@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.3.0 (2026-12-14)
+
+- Updates: checks public GitHub releases at startup and on demand. New versions can be installed from the notification after confirmation and a SHA-256 check.
+- Downloads: FazzlKit now works on Vivaldi's own download button instead of adding a second one. If no toolbar has it, it is added once next to the address field; move or remove it with a right click → Customize
+- Vivaldi's own download popup no longer opens on top of FazzlKit's card, and the card opens next to the button in every toolbar
+- New: glass side bar and glass popups, slim scrollbars in Vivaldi's surfaces
+- New: a marker that glides to the chosen panel and start page group
+- New: the side panel slides out when it closes, its rows follow each other in when it opens
+- More hover and press feedback in the side bar, the status bar, panel lists and start page groups
+- Less work in the background: the page is checked once per frame instead of on every change, and closing a tab measures only its neighbours
+- New background for the Fazzl theme. An installed Fazzl theme is replaced once.
+- Side bar: a little wider, so the icons sit inside the glass and are no longer cut off or off centre.
+- New: Vivaldi's own settings pages with cards, switches and a glass sidebar; switch it off under FazzlKit → Menus & glass
+- Fixed: "Copy image" in the glass menu often put nothing on the clipboard; SVG images and sites that hand the picture only to their own page work now too
+- Side bar: equal gaps to the window edge, the panel and the page; buttons, marker and the toolbar icons above and below share one column; calmer glass
+- The side panel springs out from behind the bar and slides straight back, the page moving along with it
+- Showing and hiding the side bar slides instead of popping
+- Hidden extensions unfold softly and sit together in one glass capsule beside the puzzle button, without the dark squares
+- Fixed: after moving the side bar to the other side, the marker stayed next to its button
+- Fixed: with panels shown over the page, the page shifted a little whenever one opened or closed
+- Fixed: hiding the side bar made the page jump instead of moving along
+- Fixed: in a maximized window the buttons above and below the side bar sat left of its column
+
 ## 1.2.3 (2026-12-13)
 
 - Closing a tab is fast again: the other tabs move up at once and push the closing tab out of its place, instead of waiting for it

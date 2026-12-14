@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.3-8b5cf6" alt="Version 1.2.3">
+  <img src="https://img.shields.io/badge/version-1.3.0-8b5cf6" alt="Version 1.3.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2f6bff" alt="Windows">
   <img src="https://img.shields.io/badge/Vivaldi-8.3-ef3939" alt="Vivaldi 8.3">
   <img src="https://img.shields.io/badge/language-EN%20%7C%20DE-14b8a6" alt="Englisch und Deutsch">
@@ -18,6 +18,8 @@
 </p>
 
 ![Startseite mit dem Fazzl-Theme](docs/start-page.png)
+
+![Animierte Vorschau der Seitenleiste und der versteckten Erweiterungen](docs/preview.gif)
 
 ## Einblicke
 
@@ -39,6 +41,10 @@ Ein neuer Eintrag **FazzlKit** in Vivaldis Einstellungen, mit einem Reiter je Be
 |:---:|:---:|
 | <img src="docs/settings.png" alt="Einstellungen: Fensterknöpfe" width="440"> | <img src="docs/settings-tabs.png" alt="Einstellungen: Tabs" width="440"> |
 
+| Vivaldi-Einstellungen | Versteckte Erweiterungen |
+|:---:|:---:|
+| <img src="docs/vivaldi-settings.png" alt="Vivaldis Einstellungen im FazzlKit-Kartendesign" width="440"> | <img src="docs/extensions.png" alt="Aufgeklappte Erweiterungen neben dem Puzzle-Knopf" width="440"> |
+
 ## Funktionen
 
 | | |
@@ -47,7 +53,9 @@ Ein neuer Eintrag **FazzlKit** in Vivaldis Einstellungen, mit einem Reiter je Be
 | **Kontextmenü** | Glas, im Browser, auf Webseiten und in Textfeldern; Theme-Farben oder neutrales Klarglas |
 | **Animationen** | Tabs öffnen und schließen, Ladeanzeige, neue Seiten, Menüs, Suchvorschläge, Seitenpaneel |
 | **Startseite** | Logo, Uhr, Datum und Begrüßung, alles mittig, ruhiger Modus, neue Verknüpfung per Rechtsklick |
-| **Downloads** | Knopf neben der Adressleiste mit Karte, Fortschrittsring und Haken |
+| **Downloads** | Vivaldis eigener Download-Knopf mit Karte, Fortschrittsring und Haken |
+| **Seitenleiste** | Glas-Leiste und Glas-Popups, gleitende Markierung, schmale Scrollbalken, Hover-Effekte |
+| **Vivaldi-Einstellungen** | Vivaldis eigene Einstellungsseiten mit Karten, Schaltern und Glas-Seitenleiste |
 | **Fazzl-Theme** | dunkelblaues Theme mit eigenem Hintergrund, wird mit dem Mod installiert |
 | **Sicherung** | Einstellungen als Datei exportieren und importieren, in jedem Ordner |
 | **Sprachen** | Englisch (Standard) und Deutsch |
@@ -60,7 +68,8 @@ Ein neuer Eintrag **FazzlKit** in Vivaldis Einstellungen, mit einem Reiter je Be
 4. Vivaldi neu starten.
 
 Eine geplante Aufgabe (`VivaldiKit Repatch`) hängt den Mod nach Vivaldi-Updates wieder ein.
-Zum Aktualisieren die neue Version entpacken und `install.cmd` erneut ausführen.
+
+FazzlKit prüft beim Vivaldi-Start die öffentlichen GitHub-Releases des Projekts. Wähle **Update installieren** in der Meldung oder suche unter **FazzlKit → Updates** manuell. Bestätige die Windows-Abfrage und starte Vivaldi nach der Installation neu. Auf derselben Einstellungsseite kannst du die Suche beim Start abschalten. Solange das Repo privat ist, lade die ZIP mit einem berechtigten GitHub-Konto und führe `install.cmd` manuell aus.
 
 ## Bedienen
 
@@ -85,4 +94,4 @@ jederzeit unter Einstellungen → Themes. Beim Entfernen des Mods bleibt das The
 - Inoffizielles privates Projekt, nicht mit Vivaldi Technologies verbunden. „Vivaldi“ und das Logo sind Marken
   des Inhabers.
 
-[Aufbau und Entwicklung](DEVELOPMENT.md) · [Änderungen](CHANGELOG.md)
+[Aufbau und Entwicklung](DEVELOPMENT.md) · [Änderungen](CHANGELOG.md) · [Lizenz zur persönlichen Nutzung](LICENSE)

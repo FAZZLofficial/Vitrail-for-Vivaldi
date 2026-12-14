@@ -2,15 +2,16 @@
 (() => {
   if (window.VK) return;
 
-  const NAME = "FazzlKit", VERSION = "1.2.3", AUTHOR = "FAZZL";
+  const NAME = "FazzlKit", VERSION = "1.3.0", AUTHOR = "FAZZL";
   const KEY = "vivaldikit";
   const defaults = {
     enabled: true,
     language: "en",
     buttons: { style: "mac", gray: "neutral", icons: "never", color: "#8B5CF6", size: 13, spacing: "normal", animate: true, side: "right", dim: true },
     tabs: { open: "grow", close: "grow", duration: 220 },
-    motion: { enabled: true, hover: true, pills: true, address: true, menus: true, panels: true, lift: true, glass: true, pagemenu: true, loading: true, pageopen: true, panelglass: true, menutint: "dark" },
+    motion: { enabled: true, hover: true, pills: true, address: true, menus: true, panels: true, lift: true, glass: true, pagemenu: true, loading: true, pageopen: true, panelglass: true, menutint: "dark", scrollbars: true, railglass: true, marker: true, settingslook: true },
     downloads: { button: true, popup: true },
+    updates: { onStart: true },
     start: { center: true, logo: true, clock: true, date: true, greeting: false, seconds: false, calm: true },
   };
 
@@ -64,6 +65,8 @@
   const root = document.documentElement;
   const changeListeners = [];
   const domListeners = [];
+  const frameListeners = [];
+  let frame = 0;
   const written = new Set();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -82,6 +85,8 @@
     },
     onChange: (fn) => changeListeners.push(fn),
     onDom: (fn) => domListeners.push(fn),
+    // for everything that only needs a look before the next paint: many changes, one call
+    onFrame: (fn) => frameListeners.push(fn),
     animations: () => VK.settings.enabled && VK.settings.motion.enabled && !reduced.matches,
     replace(next) {
       VK.settings = merge(defaults, next);
@@ -107,6 +112,7 @@
           anim: VK.animations(),
           hover: m.hover, pills: m.pills, address: m.address, menus: m.menus, panels: m.panels, lift: m.lift, glass: m.glass, loading: m.loading && VK.animations(),
           "start-center": st.center, "start-calm": st.calm, panelglass: m.panelglass,
+          scrollbars: m.scrollbars, railglass: m.railglass, marker: m.marker, settingslook: m.settingslook,
           menutint: m.menutint !== "theme" && m.menutint,
         };
         for (const [name, value] of Object.entries(attrs)) if (value !== false) root.setAttribute(`data-vk-${name}`, value === true ? "1" : value);
@@ -135,10 +141,13 @@
     }
   }, true);
 
-  new MutationObserver((records) => domListeners.forEach((fn) => VK.guard("dom", fn)(records)))
-    .observe(root, { childList: true, subtree: true });
+  const onFrame = () => { frame = 0; frameListeners.forEach((fn) => VK.guard("frame", fn)()); };
+  new MutationObserver((records) => {
+    domListeners.forEach((fn) => VK.guard("dom", fn)(records));
+    frame ||= requestAnimationFrame(onFrame);
+  }).observe(root, { childList: true, subtree: true });
 
-  store.get(KEY).then((data) => {
+  VK.ready = store.get(KEY).then((data) => {
     VK.settings = merge(defaults, data[KEY]);
     VK.apply();
     VK.log(NAME, VERSION, "loaded");

@@ -1,8 +1,7 @@
-// A download button next to the address field with a glass card of the latest downloads.
+// A glass card of the latest downloads on Vivaldi's own download button, with progress ring and check mark.
 (() => {
   if (!window.VK || !window.chrome?.downloads) return;
 
-  const ICON = "M12 3.5v11m0 0l-4.5-4.5M12 14.5l4.5-4.5M5 19.5h14";
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -46,37 +45,87 @@
   }
 
 
-  function button() {
-    const box = el("div", "button-toolbar vk-downloads");
-    const knob = el("button", "ToolbarButton-Button");
-    knob.type = "button";
-    knob.title = "Downloads";
-    knob.setAttribute("aria-label", "Downloads");
-    const check = el("span", "vk-dl-check");
-    check.append(icon("M5 12.5l4.5 4.5L19 7.5"));
-    knob.append(el("span", "vk-dl-ring"), icon(ICON), check);
-    knob.addEventListener("click", () => { tick(false); if (card && !card.auto) close(); else open(false); });
-    box.append(knob);
-    return box;
+  // Vivaldi's own download button carries our ring, check mark and card. It can sit in any toolbar.
+  const NATIVE = 'button[data-name="DownloadButton"]';
+  const ADDED = "vivaldikit-button-added"; // kept apart from the settings, so an export does not carry it
+  const root = document.documentElement;
+  const wanted = () => VK.settings.enabled && VK.settings.downloads.button;
+  let started = 0; // when the last download began
+
+  // Once: if no toolbar holds Vivaldi's button, put it behind the address field. Removing it later is respected.
+  let checked = false;
+  async function addOnce() {
+    if (checked || !wanted() || !window.vivaldi?.prefs) return;
+    checked = true;
+    if ((await chrome.storage.local.get(ADDED))[ADDED]) return;
+    const list = async (name) => {
+      const value = await new Promise((ready) => vivaldi.prefs.get(`vivaldi.toolbars.${name}`, ready));
+      return value?.value ?? value ?? [];
+    };
+    const all = await Promise.all(["navigation", "status", "panel", "mail", "tabbar_before", "tabbar_after"].map(list));
+    if (!all.some((entries) => entries.includes("DownloadButton"))) {
+      const next = [...all[0]];
+      const field = next.indexOf("AddressField");
+      next.splice(field < 0 ? next.length : field + 1, 0, "DownloadButton");
+      await vivaldi.prefs.set({ path: "vivaldi.toolbars.navigation", value: next });
+    }
+    await chrome.storage.local.set({ [ADDED]: true });
   }
 
   function ensure() {
-    const wanted = VK.settings.enabled && VK.settings.downloads.button;
-    const fields = document.querySelectorAll(".toolbar-mainbar .UrlBar-AddressField");
-    if (!wanted) return document.querySelectorAll(".vk-downloads").forEach((node) => node.remove());
-    for (const field of fields) {
-      if (field.parentElement.querySelector(":scope > .vk-downloads")) continue;
-      field.after(button());
-      paint();
+    const on = wanted();
+    if (on !== root.hasAttribute("data-vk-takeover")) root.toggleAttribute("data-vk-takeover", on);
+    for (const knob of document.querySelectorAll(NATIVE)) {
+      const box = knob.closest(".button-toolbar");
+      if (!box) continue;
+      // attributes and own children survive Vivaldi's re-rendering, class names would not
+      const dressed = box.hasAttribute("data-vk-dl");
+      if (!on) {
+        if (!dressed) continue;
+        for (const name of ["data-vk-dl", "data-vk-busy", "data-vk-done"]) box.removeAttribute(name);
+        box.querySelectorAll(":scope > .vk-dl-ring, :scope > .vk-dl-check").forEach((node) => node.remove());
+      } else if (!dressed) {
+        box.setAttribute("data-vk-dl", "");
+        const check = el("span", "vk-dl-check");
+        check.append(icon("M5 12.5l4.5 4.5L19 7.5"));
+        box.append(el("span", "vk-dl-ring"), check);
+        paint();
+      }
     }
+    if (on) swallow();
   }
+
+  // Vivaldi opens its own popup by a command for new downloads; no setting of the user's is touched,
+  // the popup is closed again the moment it appears.
+  const swallowed = new WeakSet();
+  function swallow() {
+    const popup = document.querySelector(".download-popout");
+    if (!popup || swallowed.has(popup)) return;
+    swallowed.add(popup);
+    setTimeout(() => {
+      popup.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true }));
+      // should Escape ever stop working, show Vivaldi's popup rather than leave it invisible
+      setTimeout(() => { if (popup.isConnected) popup.setAttribute("data-vk-stuck", ""); }, 800);
+    });
+    // asked for by a command, not by a download: show our card instead
+    setTimeout(() => { if (!card && Date.now() - started > 3000) open(false); }, 700);
+  }
+
+  // Runs before Vivaldi's own handler on the button.
+  addEventListener("click", (event) => {
+    if (!wanted() || !event.target.closest?.(NATIVE)) return;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+    tick(false);
+    if (card && !card.auto) close(); else open(false);
+  }, true);
 
   function paint() {
     const active = items.filter(running);
     const total = active.length ? active.reduce((sum, item) => sum + fraction(item), 0) / active.length : 0;
-    for (const box of document.querySelectorAll(".vk-downloads")) {
-      box.classList.toggle("vk-busy", active.length > 0);
-      box.classList.toggle("vk-done", done && !active.length);
+    for (const box of document.querySelectorAll("[data-vk-dl]")) {
+      box.toggleAttribute("data-vk-busy", active.length > 0);
+      box.toggleAttribute("data-vk-done", done && !active.length);
       box.style.setProperty("--vk-done", `${Math.round(total * 100)}%`);
     }
   }
@@ -160,11 +209,19 @@
   }
 
   function place() {
-    const anchor = document.querySelector(".vk-downloads");
+    const anchor = document.querySelector("[data-vk-dl]");
     const box = anchor?.getBoundingClientRect();
-    const right = box ? Math.max(8, innerWidth - box.right - 4) : 12;
-    card.node.style.right = `${right}px`;
-    card.node.style.top = `${box ? box.bottom + 8 : 60}px`;
+    const style = card.node.style;
+    if (!box?.width) return void Object.assign(style, { top: "60px", right: "12px" });
+    const side = anchor.closest(".toolbar-vertical");
+    const low = box.top > innerHeight / 2; // bottom bar: open upwards
+    const leftHalf = box.left + box.width / 2 < innerWidth / 2;
+    if (side) style[leftHalf ? "left" : "right"] = `${leftHalf ? box.right + 8 : innerWidth - box.left + 8}px`;
+    else if (box.right + 4 >= 356) style.right = `${Math.max(8, innerWidth - box.right - 4)}px`;
+    else style.left = `${Math.max(8, box.left - 4)}px`;
+    if (side) style[low ? "bottom" : "top"] = `${Math.max(8, low ? innerHeight - box.bottom : box.top)}px`;
+    else style[low ? "bottom" : "top"] = `${low ? innerHeight - box.top + 8 : box.bottom + 8}px`;
+    style.transformOrigin = `${low ? "bottom" : "top"} ${style.left ? "left" : "right"}`;
   }
 
   function open(auto) {
@@ -216,11 +273,11 @@
   }
 
   function outside(event) {
-    if (!card?.node.contains(event.target) && !event.target.closest?.(".vk-downloads")) close();
+    if (!card?.node.contains(event.target) && !event.target.closest?.("[data-vk-dl]")) close();
   }
 
   function onKey(event) {
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || !event.isTrusted) return; // not our own Escape for Vivaldi's popup
     event.preventDefault();
     event.stopPropagation();
     close();
@@ -241,10 +298,11 @@
   }
 
   chrome.downloads.onCreated.addListener(() => {
+    started = Date.now();
     tick(false);
     refresh().then(() => {
-      if (!VK.settings.enabled || !VK.settings.downloads.button || !VK.settings.downloads.popup || !document.hasFocus() && !document.querySelector("#browser.hasfocus")) return;
-      for (const box of document.querySelectorAll(".vk-downloads")) {
+      if (!wanted() || !VK.settings.downloads.popup || !document.hasFocus() && !document.querySelector("#browser.hasfocus")) return;
+      for (const box of document.querySelectorAll("[data-vk-dl]")) {
         if (VK.animations()) box.animate([{ scale: 1 }, { scale: 1.3 }, { scale: 1 }], { duration: 420, easing: "cubic-bezier(.3,1.6,.5,1)" });
       }
       if (!card) open(true);
@@ -256,7 +314,7 @@
   });
   chrome.downloads.onErased.addListener(() => VK.guard("downloads", refresh)());
 
-  VK.onDom(ensure);
-  VK.onChange(() => { ensure(); if (!VK.settings.enabled || !VK.settings.downloads.button) close(); });
+  VK.onFrame(ensure);
+  VK.onChange(() => { ensure(); VK.guard("downloads", addOnce)(); if (!wanted()) close(); });
   refresh();
 })();

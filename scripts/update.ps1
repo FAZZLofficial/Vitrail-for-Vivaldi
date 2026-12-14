@@ -1,0 +1,119 @@
+# Downloads and installs a newer, verified release. The URL handler supplies no user arguments.
+param(
+    [string]$AppRoot = "$env:LOCALAPPDATA\Vivaldi\Application",
+    [string]$InstallDir = $PSScriptRoot,
+    [switch]$Interactive
+)
+$ErrorActionPreference = 'Stop'
+$repo = 'FAZZLofficial/FazzlKit-for-Vivaldi'
+$versionPattern = '\d{1,9}\.\d{1,9}\.\d{1,9}'
+$de = (Get-UICulture).TwoLetterISOLanguageName -eq 'de'
+$locked = $false
+$work = $null
+$recover = $false
+$mutex = [Threading.Mutex]::new($false, 'Local\FazzlKit.Install')
+$headers = @{ Accept = 'application/vnd.github+json' }
+
+function Read-Version($path) {
+    if ([IO.File]::ReadAllText($path) -notmatch ('\bVERSION\s*=\s*"(' + $versionPattern + ')"')) {
+        throw 'FazzlKit version is missing.'
+    }
+    [version]$Matches[1]
+}
+
+function Show-Result($english, $german) {
+    if ($Interactive) {
+        $message = if ($de) { $german } else { $english }
+        [void][Windows.Forms.MessageBox]::Show($message, 'FazzlKit')
+    } else { Write-Output $english }
+}
+
+try {
+    if ($Interactive) { Add-Type -AssemblyName System.Windows.Forms }
+    try { $locked = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
+    if (-not $locked) { throw 'Another FazzlKit installation is in progress.' }
+    $current = Read-Version (Join-Path $InstallDir 'mod\core.js')
+    $release = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers $headers -UseBasicParsing -TimeoutSec 15 -MaximumRedirection 0
+    if ($release.draft -or $release.prerelease -or $release.tag_name -notmatch ('^v(' + $versionPattern + ')$')) {
+        throw 'Invalid release.'
+    }
+    $version = [version]$Matches[1]
+    if ($version -le $current) {
+        Show-Result 'FazzlKit is up to date. Restart Vivaldi if you have just installed an update.' 'FazzlKit ist aktuell. Starte Vivaldi neu, falls du gerade ein Update installiert hast.'
+        return
+    }
+
+    $name = "FazzlKit-$version.zip"
+    $url = "https://github.com/$repo/releases/download/v$version/$name"
+    $assets = @($release.assets | Where-Object { $_.name -ceq $name -and $_.state -eq 'uploaded' })
+    if ($assets.Count -ne 1 -or $assets[0].digest -notmatch '^sha256:[a-f0-9]{64}$' -or
+        $assets[0].browser_download_url -cne $url -or $assets[0].size -le 0 -or $assets[0].size -gt 100MB) {
+        throw 'Invalid or missing release package.'
+    }
+    $asset = $assets[0]
+    if ($Interactive) {
+        $prompt = if ($de) { "FazzlKit $version herunterladen und installieren?" } else { "Download and install FazzlKit $version?" }
+        $answer = [Windows.Forms.MessageBox]::Show($prompt, 'FazzlKit', 'YesNo', 'Question', 'Button2')
+        if ($answer -ne 'Yes') { return }
+    }
+
+    $work = Join-Path ([IO.Path]::GetTempPath()) ('fazzlkit-update-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $work | Out-Null
+    $zip = Join-Path $work $name
+    Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 120 -OutFile $zip
+    if ((Get-Item -LiteralPath $zip).Length -ne $asset.size -or (Get-FileHash -LiteralPath $zip).Hash -ne $asset.digest.Substring(7)) {
+        throw 'Release package verification failed.'
+    }
+    Expand-Archive -LiteralPath $zip -DestinationPath $work
+    $package = Join-Path $work "FazzlKit-$version"
+    if ((Read-Version (Join-Path $package 'mod\core.js')) -ne $version) { throw 'Package version does not match the release.' }
+
+    $targets = @('mod', 'install.ps1', 'uninstall.ps1', 'update.ps1') | ForEach-Object { Join-Path $InstallDir $_ }
+    $interfaces = @(Get-ChildItem -LiteralPath $AppRoot -Directory | ForEach-Object {
+        $ui = Join-Path $_.FullName 'resources\vivaldi'
+        if (Test-Path -LiteralPath (Join-Path $ui 'window.html')) { $ui }
+    })
+    if (-not $interfaces) { throw 'No Vivaldi installation found.' }
+    foreach ($ui in $interfaces) {
+        $targets += @('vivaldikit', 'window.html', 'window.html.vk-orig', 'main.html', 'main.html.vk-orig') |
+            ForEach-Object { Join-Path $ui $_ }
+    }
+    $targets = @($targets | ForEach-Object { [IO.Path]::GetFullPath($_) })
+    $backup = @{}
+    foreach ($target in $targets) {
+        if (Test-Path -LiteralPath $target) {
+            $copy = Join-Path $work ('backup-' + $backup.Count)
+            Copy-Item -LiteralPath $target -Destination $copy -Recurse -Force
+            $backup[$target] = $copy
+        }
+    }
+
+    try {
+        & (Join-Path $package 'scripts\install.ps1') -AppRoot $AppRoot -InstallDir $InstallDir -NoTask -Quiet
+        if ((Read-Version (Join-Path $InstallDir 'mod\core.js')) -ne $version) { throw 'Install did not update FazzlKit.' }
+        foreach ($ui in $interfaces) {
+            $window = [IO.File]::ReadAllText((Join-Path $ui 'window.html'))
+            $main = [IO.File]::ReadAllText((Join-Path $ui 'main.html'))
+            if (-not $window.Contains('vivaldikit/updates.js') -or -not $main.Contains('vivaldikit/main.js') -or
+                (Read-Version (Join-Path $ui 'vivaldikit\core.js')) -ne $version) { throw 'Vivaldi could not load the updated files.' }
+        }
+    } catch {
+        $installError = $_
+        foreach ($target in $targets) {
+            try {
+                if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force }
+                if ($backup.ContainsKey($target)) { Copy-Item -LiteralPath $backup[$target] -Destination $target -Recurse -Force }
+            } catch { $recover = $true; Write-Warning "Could not restore $target. Backup: $work" }
+        }
+        throw $installError
+    }
+    Show-Result "FazzlKit $version was installed. Restart Vivaldi to use it." "FazzlKit $version wurde installiert. Starte Vivaldi neu, um das Update zu nutzen."
+} catch {
+    if (-not $Interactive) { throw }
+    Show-Result "FazzlKit could not update.`n$($_.Exception.Message)" "FazzlKit konnte nicht aktualisiert werden.`n$($_.Exception.Message)"
+    if ($recover) { Show-Result "Backup kept at $work" "Sicherung unter $work" }
+} finally {
+    if ($work -and -not $recover -and (Test-Path -LiteralPath $work)) { Remove-Item -LiteralPath $work -Recurse -Force }
+    if ($locked) { $mutex.ReleaseMutex() }
+    $mutex.Dispose()
+}

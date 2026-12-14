@@ -5,8 +5,17 @@ param(
     [switch]$NoTask
 )
 $ErrorActionPreference = "Stop"
+$mutex = [Threading.Mutex]::new($false, 'Local\FazzlKit.Install')
+$locked = $false
+try {
+    try { $locked = $mutex.WaitOne(30000) } catch [Threading.AbandonedMutexException] { $locked = $true }
+    if (-not $locked) { throw 'Another FazzlKit installation is in progress.' }
 
-if (-not $NoTask) { Unregister-ScheduledTask -TaskName "VivaldiKit Repatch" -Confirm:$false -ErrorAction SilentlyContinue }
+if (-not $NoTask) {
+    Unregister-ScheduledTask -TaskName "VivaldiKit Repatch" -Confirm:$false -ErrorAction SilentlyContinue
+    $protocol = 'HKCU:\Software\Classes\fazzlkit-update'
+    if (Test-Path -LiteralPath $protocol) { Remove-Item -LiteralPath $protocol -Recurse -Force }
+}
 
 foreach ($version in Get-ChildItem $AppRoot -Directory) {
     $ui = Join-Path $version.FullName "resources\vivaldi"
@@ -22,3 +31,7 @@ foreach ($version in Get-ChildItem $AppRoot -Directory) {
 }
 if (Test-Path "$InstallDir\install.ps1") { Remove-Item $InstallDir -Recurse -Force }
 "FazzlKit removed. Restart Vivaldi."
+} finally {
+    if ($locked) { $mutex.ReleaseMutex() }
+    $mutex.Dispose()
+}
