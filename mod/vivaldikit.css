@@ -260,21 +260,24 @@ html[data-vk-anim] .vk-marker { transition: transform .34s cubic-bezier(.3,1.25,
 /* ---------------- download button and card */
 
 [data-vk-dl] { position: relative; --downloadInProgress: 0 !important; }
+/* Vivaldi's own small bar in the icon; the ring around the button shows the progress */
+[data-vk-dl] div.progress { display: none !important; }
+[data-vk-dl] > button { position: relative; }
 html[data-vk-takeover] .download-popout:not([data-vk-stuck]) { opacity: 0 !important; pointer-events: none !important; animation: none !important; }
 .vk-dl-check svg, .vk-dl-tool svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .vk-dl-tool svg { width: 17px; height: 17px; }
 .vk-dl-ring { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 26px; height: 26px; border-radius: 50%; opacity: 0; pointer-events: none;
   background: conic-gradient(var(--colorHighlightBg) var(--vk-done, 0%), color-mix(in srgb, var(--colorFg) 16%, transparent) 0);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
-[data-vk-busy] > .vk-dl-ring { opacity: 1; }
+[data-vk-busy] > button > .vk-dl-ring { opacity: 1; }
 [data-vk-busy] > button { color: var(--colorHighlightBg); }
 .vk-dl-check { position: absolute; inset: 0; display: grid; place-items: center; color: #67e59b; opacity: 0; pointer-events: none; }
 .theme-light .vk-dl-check { color: #087a45; }
 [data-vk-dl] .vk-dl-check svg { width: 20px; height: 20px; stroke-width: 2.4; }
-[data-vk-done] > .vk-dl-check { opacity: 1; }
+[data-vk-done] > button > .vk-dl-check { opacity: 1; }
 [data-vk-done] > button[data-name="DownloadButton"] > .button-icon { opacity: 0; }
 html[data-vk-anim] [data-vk-dl] > button[data-name="DownloadButton"] > .button-icon { transition: opacity .12s ease; }
-html[data-vk-anim] [data-vk-done] > .vk-dl-check path { animation: vk-check-draw .24s ease-out both; }
+html[data-vk-anim] [data-vk-done] > button > .vk-dl-check path { animation: vk-check-draw .24s ease-out both; }
 @keyframes vk-check-draw {
   from { stroke-dasharray: 1; stroke-dashoffset: 1; }
   to { stroke-dasharray: 1; stroke-dashoffset: 0; }

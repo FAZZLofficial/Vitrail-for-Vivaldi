@@ -79,11 +79,12 @@
       const box = knob.closest(".button-toolbar");
       if (!box) continue;
       // attributes and own children survive Vivaldi's re-rendering, class names would not
-      const dressed = box.hasAttribute("data-vk-dl");
+      // ring and check sit inside the button: its box has a padding, so their middle would be off
+      const dressed = box.hasAttribute("data-vk-dl") && !!knob.querySelector(":scope > .vk-dl-ring");
       if (!on) {
-        if (!dressed) continue;
+        if (!box.hasAttribute("data-vk-dl")) continue;
         for (const name of ["data-vk-dl", "data-vk-busy", "data-vk-done"]) box.removeAttribute(name);
-        box.querySelectorAll(":scope > .vk-dl-ring, :scope > .vk-dl-check").forEach((node) => node.remove());
+        knob.querySelectorAll(":scope > .vk-dl-ring, :scope > .vk-dl-check").forEach((node) => node.remove());
       } else if (!dressed) {
         box.setAttribute("data-vk-dl", "");
         const check = el("span", "vk-dl-check");
@@ -91,7 +92,7 @@
         const glyph = icon("M5 12.5l4.5 4.5L19 7");
         glyph.firstElementChild.setAttribute("pathLength", "1");
         check.append(glyph);
-        box.append(el("span", "vk-dl-ring"), check);
+        knob.append(el("span", "vk-dl-ring"), check);
         paint();
       }
     }

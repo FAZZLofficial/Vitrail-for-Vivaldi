@@ -28,6 +28,8 @@
 - Fixed: in a maximized window the buttons above and below the side bar sat left of its column
 - Fixed: clicking the download button again shortly after opening its card reopened it instead of closing it
 - Fixed: dragging a tab across its neighbour made the tabs jump and flicker
+- Fixed: the download button showed two progress bars, the ring and Vivaldi's own small bar
+- Fixed: the progress ring and the checkmark sat slightly off the middle of the download button
 
 ## 1.2.3 (2026-12-13)
 
