@@ -61,13 +61,14 @@
   // While a tab is dragged it must only follow Vivaldi: no hover lift, no soft transitions.
   // The drag itself is native, so the page may never see the button come up again.
   let pressed = null;
+  let draggingNative = false;
   const release = () => { pressed = null; delete document.documentElement.dataset.vkDrag; };
   addEventListener("mousedown", (event) => {
     release();
     if (event.button === 0 && event.target.closest?.(".tab-strip .tab-position") && !event.target.closest?.(".close")) pressed = [event.clientX, event.clientY];
   }, true);
   addEventListener("mousemove", (event) => {
-    if (!(event.buttons & 1)) release();
+    if (!(event.buttons & 1) && !draggingNative) release();
     else if (pressed && Math.hypot(event.clientX - pressed[0], event.clientY - pressed[1]) > 4 && !document.documentElement.hasAttribute("data-vk-drag")) {
       document.documentElement.dataset.vkDrag = "";
       for (const node of document.querySelectorAll(".tab-strip .tab-position, .newtab")) {
@@ -75,7 +76,21 @@
       }
     }
   }, true);
-  for (const type of ["mouseup", "dragend", "drop"]) addEventListener(type, release, true);
+  for (const type of ["mouseup", "dragend", "drop"]) addEventListener(type, () => { if (!draggingNative) release(); }, true);
+  const nativeDrag = window.vivaldi?.tabsPrivate;
+  if (nativeDrag?.startDrag && nativeDrag.onDragEnd) {
+    const startDrag = nativeDrag.startDrag;
+    nativeDrag.startDrag = function (...args) {
+      draggingNative = true;
+      document.documentElement.dataset.vkDrag = "";
+      for (const node of document.querySelectorAll(".tab-strip .tab-position, .newtab")) {
+        for (const animation of node.getAnimations()) if (animation.id === "vk-slide") animation.cancel();
+      }
+      try { return startDrag.apply(this, args); }
+      catch (error) { draggingNative = false; release(); throw error; }
+    };
+    nativeDrag.onDragEnd.addListener(() => { draggingNative = false; release(); });
+  }
 
   const slideFrom = (element, vertical, by, composite = "replace") => {
     const animation = element.animate(
