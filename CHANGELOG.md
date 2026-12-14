@@ -5,6 +5,7 @@
 - Updates: checks public GitHub releases at startup and on demand. New versions can be installed from the notification after confirmation and a SHA-256 check.
 - Downloads: FazzlKit now works on Vivaldi's own download button instead of adding a second one. If no toolbar has it, it is added once next to the address field; move or remove it with a right click → Customize
 - Vivaldi's own download popup no longer opens on top of FazzlKit's card, and the card opens next to the button in every toolbar
+- The finished-download button draws a clean green checkmark in place of its download icon.
 - New: glass side bar and glass popups, slim scrollbars in Vivaldi's surfaces
 - New: a marker that glides to the chosen panel and start page group
 - New: the side panel slides out when it closes, its rows follow each other in when it opens

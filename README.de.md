@@ -19,7 +19,7 @@
 
 ![Startseite mit dem Fazzl-Theme](docs/start-page.png)
 
-![FazzlKit in Bewegung: Seitenleiste, versteckte Erweiterungen und federnde Tabs](docs/preview.webp)
+![FazzlKit in Bewegung: Tab-Animationen, Glas-Kontextmenü, Vorschläge in Adress- und Suchleiste, Seitenleiste und versteckte Erweiterungen](docs/preview.webp)
 
 ## Einblicke
 

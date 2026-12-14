@@ -268,10 +268,17 @@ html[data-vk-takeover] .download-popout:not([data-vk-stuck]) { opacity: 0 !impor
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
 [data-vk-busy] > .vk-dl-ring { opacity: 1; }
 [data-vk-busy] > button { color: var(--colorHighlightBg); }
-.vk-dl-check { position: absolute; left: calc(50% + 3px); top: calc(50% - 13px); width: 12px; height: 12px; border-radius: 50%; display: grid; place-items: center; background: #28c840; color: #fff; box-shadow: 0 0 0 1.5px var(--colorBg); opacity: 0; scale: .3; pointer-events: none; }
-[data-vk-dl] .vk-dl-check svg { width: 9px; height: 9px; stroke-width: 3.6; }
-[data-vk-done] > .vk-dl-check { opacity: 1; scale: 1; }
-html[data-vk-anim] .vk-dl-check { transition: opacity .2s ease, scale .3s cubic-bezier(.3,1.8,.5,1); }
+.vk-dl-check { position: absolute; inset: 0; display: grid; place-items: center; color: #67e59b; opacity: 0; pointer-events: none; }
+.theme-light .vk-dl-check { color: #087a45; }
+[data-vk-dl] .vk-dl-check svg { width: 20px; height: 20px; stroke-width: 2.4; }
+[data-vk-done] > .vk-dl-check { opacity: 1; }
+[data-vk-done] > button[data-name="DownloadButton"] > .button-icon { opacity: 0; }
+html[data-vk-anim] [data-vk-dl] > button[data-name="DownloadButton"] > .button-icon { transition: opacity .12s ease; }
+html[data-vk-anim] [data-vk-done] > .vk-dl-check path { animation: vk-check-draw .24s ease-out both; }
+@keyframes vk-check-draw {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
 
 /* the closing copy of the suggestion list must not replay its opening animation */
 .vk-closing, .vk-closing * { animation: none !important; transition: none !important; pointer-events: none !important; scrollbar-width: none !important; }

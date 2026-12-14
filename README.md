@@ -19,7 +19,7 @@
 
 ![Start page with the Fazzl theme](docs/start-page.png)
 
-![FazzlKit in motion: sidebar, hidden extensions and spring tab animations](docs/preview.webp)
+![FazzlKit in motion: opening and closing tabs, the glass context menu, address and search suggestions, the sidebar and hidden extensions](docs/preview.webp)
 
 ## Highlights
 

@@ -87,7 +87,10 @@
       } else if (!dressed) {
         box.setAttribute("data-vk-dl", "");
         const check = el("span", "vk-dl-check");
-        check.append(icon("M5 12.5l4.5 4.5L19 7.5"));
+        check.setAttribute("aria-hidden", "true");
+        const glyph = icon("M5 12.5l4.5 4.5L19 7");
+        glyph.firstElementChild.setAttribute("pathLength", "1");
+        check.append(glyph);
         box.append(el("span", "vk-dl-ring"), check);
         paint();
       }
