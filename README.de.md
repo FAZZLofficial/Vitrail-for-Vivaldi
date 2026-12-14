@@ -2,12 +2,14 @@
   <img src="docs/banner.png" alt="Vitrail" width="640">
 </p>
 
+<p align="center"><sub><i>Vitrail (sprich: WIE-trail) ist französisch für Buntglasfenster. Früher FazzlKit.</i></sub></p>
+
 <p align="center">
   <b>Glas, Bewegung und Fensterknöpfe im macOS-Stil für den Vivaldi-Browser.</b>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.3.0-8b5cf6" alt="Version 1.3.0">
+  <img src="https://img.shields.io/badge/version-1.4.0-8b5cf6" alt="Version 1.4.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2f6bff" alt="Windows">
   <img src="https://img.shields.io/badge/Vivaldi-8.3-ef3939" alt="Vivaldi 8.3">
   <img src="https://img.shields.io/badge/language-EN%20%7C%20DE-14b8a6" alt="Englisch und Deutsch">
@@ -19,8 +21,6 @@
 </p>
 
 ![Startseite mit dem Vitrail-Theme](docs/start-page.png)
-
-<p align="center"><em>Vitrail</em> (sprich: WIE-trail) ist französisch für Buntglasfenster. Früher FazzlKit.</p>
 
 ![Vitrail in Bewegung: Tab-Animationen, Glas-Kontextmenü, Vorschläge in Adress- und Suchleiste, Seitenleiste und versteckte Erweiterungen](docs/preview.webp)
 

@@ -2,12 +2,14 @@
   <img src="docs/banner.png" alt="Vitrail" width="640">
 </p>
 
+<p align="center"><sub><i>Vitrail (say: VEE-trail) is French for stained glass window. Formerly FazzlKit.</i></sub></p>
+
 <p align="center">
   <b>Glass, motion and macOS-style window buttons for the Vivaldi browser.</b>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.3.0-8b5cf6" alt="Version 1.3.0">
+  <img src="https://img.shields.io/badge/version-1.4.0-8b5cf6" alt="Version 1.4.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2f6bff" alt="Windows">
   <img src="https://img.shields.io/badge/Vivaldi-8.3-ef3939" alt="Vivaldi 8.3">
   <img src="https://img.shields.io/badge/language-EN%20%7C%20DE-14b8a6" alt="English and German">
@@ -19,8 +21,6 @@
 </p>
 
 ![Start page with the Vitrail theme](docs/start-page.png)
-
-<p align="center"><em>Vitrail</em> (say: VEE-trail) is French for stained glass window. Formerly FazzlKit.</p>
 
 ![Vitrail in motion: opening and closing tabs, the glass context menu, address and search suggestions, the sidebar and hidden extensions](docs/preview.webp)
 
