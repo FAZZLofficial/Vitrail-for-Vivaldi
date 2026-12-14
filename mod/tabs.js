@@ -82,6 +82,7 @@
     const startDrag = nativeDrag.startDrag;
     nativeDrag.startDrag = function (...args) {
       draggingNative = true;
+      endWatch();
       document.documentElement.dataset.vkDrag = "";
       for (const node of document.querySelectorAll(".tab-strip .tab-position, .newtab")) {
         for (const animation of node.getAnimations()) if (animation.id === "vk-slide") animation.cancel();
@@ -99,6 +100,71 @@
     animation.id = "vk-slide";
     return animation;
   };
+
+  // Dragging inside the strip, Vivaldi moves tabs in one step: the neighbour jumps across, on release
+  // the held tab snaps back, and at the moment two tabs trade places it draws the held one far from
+  // the mouse for a few frames. The first two become the same short slide, the last one is held in
+  // place. Vivaldi's own release animation comes in small steps and is left alone.
+  let watch = null; // { observer, moved, dropped, timer } while a tab is held
+  const spot = (node) => [parseFloat(node.style.getPropertyValue("--PositionX")) || 0, parseFloat(node.style.getPropertyValue("--PositionY")) || 0];
+  const endWatch = () => {
+    clearTimeout(watch?.timer);
+    watch?.letGo();
+    watch?.observer.disconnect();
+    watch = null;
+  };
+  addEventListener("mousedown", (event) => {
+    endWatch();
+    const dragged = pressed && event.target.closest(".tab-strip .tab-position");
+    const strip = dragged?.closest(".tab-strip");
+    if (!strip) return;
+    const spots = new WeakMap([...strip.querySelectorAll(".tab-position")].map((node) => [node, spot(node)]));
+    // where the held tab belongs: its start plus the way of the mouse, within the tabs of its kind
+    const axis = isVertical(strip) ? 1 : 0;
+    const peers = [...strip.querySelectorAll(".tab-position:not(.vk-ghost)")]
+      .filter((node) => node.classList.contains("is-pinned") === dragged.classList.contains("is-pinned"))
+      .map((node) => spot(node)[axis]);
+    const from = spot(dragged)[axis];
+    const start = [event.clientX, event.clientY][axis];
+    let mouse = start;
+    const hold = () => {
+      const want = Math.min(Math.max(...peers), Math.max(Math.min(...peers), from + mouse - start));
+      const off = document.documentElement.hasAttribute("data-vk-drag") ? Math.round(want - spot(dragged)[axis]) : 0;
+      const value = Math.abs(off) > 4 ? (axis ? `0px ${off}px` : `${off}px`) : "";
+      if (dragged.style.translate !== value) dragged.style.translate = value;
+    };
+    const follow = (move) => { mouse = [move.clientX, move.clientY][axis]; hold(); };
+    addEventListener("mousemove", follow, true);
+    const observer = new MutationObserver(VK.guard("tab-drag", () => {
+      if (!watch) return;
+      if (!watch.dropped) hold();
+      const held = document.documentElement.hasAttribute("data-vk-drag");
+      watch.moved ||= held;
+      const vertical = isVertical(strip);
+      for (const node of strip.querySelectorAll(".tab-position:not(.vk-ghost)")) {
+        const now = spot(node);
+        const before = spots.get(node);
+        spots.set(node, now);
+        if (!before || !VK.animations() || !held && !watch.dropped) continue;
+        if (node === dragged && !watch.dropped) continue; // it follows the mouse
+        const by = before[vertical ? 1 : 0] - now[vertical ? 1 : 0];
+        const size = parseFloat(node.style.getPropertyValue(vertical ? "--Height" : "--Width"));
+        if (Math.abs(by) >= size * (node === dragged ? .25 : .6)) slideFrom(node, vertical, by, "add");
+      }
+    }));
+    observer.observe(strip, { subtree: true, attributes: true, attributeFilter: ["style"] });
+    const letGo = () => {
+      removeEventListener("mousemove", follow, true);
+      dragged.style.translate = "";
+    };
+    watch = { observer, letGo, moved: false, dropped: false, timer: 0 };
+  }, true);
+  addEventListener("mouseup", () => {
+    if (!watch?.moved) return endWatch(); // a plain click must not slide anything
+    watch.dropped = true;
+    watch.letGo();
+    watch.timer = setTimeout(endWatch, 250);
+  }, true);
 
   // The "+" button sits behind the tab strip, whose length Vivaldi changes in one step on opening and
   // closing. The observer runs before the next paint, so the button can start from where it was.

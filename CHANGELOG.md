@@ -26,6 +26,8 @@
 - Fixed: with panels shown over the page, the page shifted a little whenever one opened or closed
 - Fixed: hiding the side bar made the page jump instead of moving along
 - Fixed: in a maximized window the buttons above and below the side bar sat left of its column
+- Fixed: clicking the download button again shortly after opening its card reopened it instead of closing it
+- Fixed: dragging a tab across its neighbour made the tabs jump and flicker
 
 ## 1.2.3 (2026-12-13)
 

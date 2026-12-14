@@ -110,17 +110,20 @@
       // should Escape ever stop working, show Vivaldi's popup rather than leave it invisible
       setTimeout(() => { if (popup.isConnected) popup.setAttribute("data-vk-stuck", ""); }, 800);
     });
-    // asked for by a command, not by a download: show our card instead
-    setTimeout(() => { if (!card && Date.now() - started > 3000) open(false); }, 700);
+    // asked for by a command, not by a download: show our card instead. A click on the button opens
+    // Vivaldi's popup too; its own handler has decided then, so a second click must stay closed.
+    setTimeout(() => { if (!card && Date.now() - started > 3000 && Date.now() - clickedAt > 1500) open(false); }, 700);
   }
 
+  let clickedAt = 0;
   // Runs before Vivaldi's own handler on the button.
   addEventListener("click", (event) => {
     if (!wanted() || !event.target.closest?.(NATIVE)) return;
     event.stopImmediatePropagation();
     event.preventDefault();
     tick(false);
-    if (card && !card.auto) close(); else open(false);
+    clickedAt = Date.now();
+    if (card) close(); else open(false);
   }, true);
 
   function paint() {
