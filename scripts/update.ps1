@@ -2,7 +2,8 @@
 param(
     [string]$AppRoot = "$env:LOCALAPPDATA\Vivaldi\Application",
     [string]$InstallDir = $PSScriptRoot,
-    [switch]$Interactive
+    [switch]$Interactive,
+    [switch]$Automatic
 )
 $ErrorActionPreference = 'Stop'
 $repo = 'FAZZLofficial/FazzlKit-for-Vivaldi'
@@ -29,6 +30,7 @@ function Show-Result($english, $german) {
 }
 
 try {
+    if ($Automatic -and (Test-Path -LiteralPath (Join-Path $InstallDir 'no-update'))) { return }
     if ($Interactive) { Add-Type -AssemblyName System.Windows.Forms }
     try { $locked = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
     if (-not $locked) { throw 'Another FazzlKit installation is in progress.' }
@@ -109,6 +111,7 @@ try {
     }
     Show-Result "FazzlKit $version was installed. Restart Vivaldi to use it." "FazzlKit $version wurde installiert. Starte Vivaldi neu, um das Update zu nutzen."
 } catch {
+    if ($Automatic) { return }
     if (-not $Interactive) { throw }
     Show-Result "FazzlKit could not update.`n$($_.Exception.Message)" "FazzlKit konnte nicht aktualisiert werden.`n$($_.Exception.Message)"
     if ($recover) { Show-Result "Backup kept at $work" "Sicherung unter $work" }

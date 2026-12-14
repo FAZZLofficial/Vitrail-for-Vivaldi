@@ -88,10 +88,12 @@ if (-not $NoTask) {
     Set-Item -Path $command -Value ('"{0}\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{1}\update.ps1" -AppRoot "{2}" -Interactive' -f $env:SystemRoot, $InstallDir, $AppRoot.TrimEnd('\'))
     $action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\conhost.exe" `
         -Argument "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$InstallDir\install.ps1`" -Quiet"
+    $updateAction = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\conhost.exe" `
+        -Argument "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$InstallDir\update.ps1`" -AppRoot `"$AppRoot`" -Automatic"
     $logon = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
     $hourly = New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterval (New-TimeSpan -Hours 1)
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
-    Register-ScheduledTask -TaskName "VivaldiKit Repatch" -Action $action -Trigger $logon, $hourly -Settings $settings -Force | Out-Null
+    Register-ScheduledTask -TaskName "VivaldiKit Repatch" -Action $updateAction, $action -Trigger $logon, $hourly -Settings $settings -Force | Out-Null
     Write-Info "task 'VivaldiKit Repatch' registered"
 }
 Write-Info "Done. Restart Vivaldi (or open a new window) to see FazzlKit."

@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2f6bff" alt="Windows">
   <img src="https://img.shields.io/badge/Vivaldi-8.3-ef3939" alt="Vivaldi 8.3">
   <img src="https://img.shields.io/badge/language-EN%20%7C%20DE-14b8a6" alt="English and German">
+  <img src="https://img.shields.io/github/downloads/FAZZLofficial/FazzlKit-for-Vivaldi/total" alt="Release downloads">
 </p>
 
 <p align="center">
@@ -69,7 +70,7 @@ A new **FazzlKit** entry in Vivaldi's settings, with a tab per area and a live p
 
 A scheduled task (`VivaldiKit Repatch`) puts the mod back in after Vivaldi updates itself.
 
-FazzlKit checks the project's public GitHub releases when Vivaldi starts. Choose **Install update** in the notification or open **FazzlKit → Updates** for a manual check. Confirm the Windows prompt, then restart Vivaldi after installation. You can turn off the start-up check on the same page. While the repository is private, use a GitHub account with access to download the ZIP and run `install.cmd` manually.
+FazzlKit checks public GitHub releases when Vivaldi starts and shows a notice when a newer version is available. You can also check under **FazzlKit → About**. The scheduled task installs verified releases automatically at logon or during its hourly check. Restart Vivaldi to load the update. To turn off automatic installation, create an empty file named `no-update` in `%USERPROFILE%\VivaldiKit`. While the repository is private, use a GitHub account with access to download the ZIP and run `install.cmd` manually.
 
 ## Use
 

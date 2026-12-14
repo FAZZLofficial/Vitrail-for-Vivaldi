@@ -43,7 +43,7 @@ folder with a clean `window.html`; the task **VivaldiKit Repatch** (at logon and
 
 The browser requests the latest public stable release from GitHub without credentials. A newer release with a matching ZIP and SHA-256 digest surfaces in the notice and under FazzlKit → Updates. This is separate from the task that reapplies FazzlKit after a browser update.
 
-The installer registers the Windows `fazzlkit-update:` link for the current user. The link calls the installed PowerShell updater with fixed arguments. The updater checks the release again and prompts before downloading. It validates the ZIP size, SHA-256 and embedded version, backs up the files it is about to replace, and restores them on a failed installation. The existing browser settings and theme choice are kept. Restart Vivaldi after updating. Install and uninstall with `-NoTask` when testing in isolated folders so the test leaves the handler and the scheduled task alone.
+The installer registers the Windows `fazzlkit-update:` link for the current user. The link calls the installed PowerShell updater with fixed arguments and asks before installing. The scheduled task also checks for and installs new releases at logon and hourly. Create `%USERPROFILE%\VivaldiKit\no-update` to stop automatic installation. The updater validates the ZIP size, SHA-256 and embedded version, backs up the files it is about to replace, and restores them on a failed installation. Restart Vivaldi after updating. Install and uninstall with `-NoTask` when testing in isolated folders so the test leaves the handler and the scheduled task alone.
 
 ## 3. Changing it
 
@@ -143,7 +143,6 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
 
 ## 6. Not tested
 
-- Settings opened in a tab instead of their own window.
 - "Copy image" for images inside frames or `blob:` addresses, and pasting into real programs.
 - A running (large) download on Vivaldi's button: only finished test downloads were seen.
 - Web panels: no animation when they close.

@@ -3,6 +3,12 @@
   if (!window.VK) return;
 
   const german = {
+    "About": "Über",
+    "About FazzlKit": "Über FazzlKit",
+    "Version": "Version",
+    "Personal Use License": "Lizenz zur persönlichen Nutzung",
+    "GitHub repository": "GitHub-Projekt",
+    "License": "Lizenz",
     "Updates": "Updates",
     "FazzlKit updates": "FazzlKit-Updates",
     "Check at startup": "Beim Start nach Updates suchen",
