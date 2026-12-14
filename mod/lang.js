@@ -3,6 +3,7 @@
   if (!window.VK) return;
 
   const german = {
+    "Install updates automatically": "Updates automatisch installieren",
     "About": "Über",
     "About FazzlKit": "Über FazzlKit",
     "Version": "Version",

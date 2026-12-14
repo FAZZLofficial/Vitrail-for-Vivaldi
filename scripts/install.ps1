@@ -67,6 +67,8 @@ foreach ($version in Get-ChildItem $AppRoot -Directory) {
     $found++
     New-Item -ItemType Directory -Force "$ui\vivaldikit" | Out-Null
     Copy-Item "$mod\*" "$ui\vivaldikit" -Force
+    $autoEnabled = (-not (Test-Path -LiteralPath (Join-Path $InstallDir 'no-update'))).ToString().ToLowerInvariant()
+    [IO.File]::WriteAllText("$ui\vivaldikit\auto-update.json", ('{"enabled":' + $autoEnabled + '}'))
     if (Test-Path $choice) { Copy-Item $choice "$ui\vivaldikit\theme.json" -Force }
     else { [IO.File]::WriteAllText("$ui\vivaldikit\theme.json", '{"run":null}', $utf8) }
 
@@ -86,6 +88,13 @@ if (-not $NoTask) {
     New-ItemProperty -Path $protocol -Name 'URL Protocol' -Value '' -PropertyType String -Force | Out-Null
     # Deliberately omit %1: URLs cannot supply a path, command, or arguments.
     Set-Item -Path $command -Value ('"{0}\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{1}\update.ps1" -AppRoot "{2}" -Interactive' -f $env:SystemRoot, $InstallDir, $AppRoot.TrimEnd('\'))
+    foreach ($mode in 'enable', 'disable') {
+        $key = "HKCU:\Software\Classes\fazzlkit-auto-$mode"
+        New-Item -Path "$key\shell\open\command" -Force | Out-Null
+        Set-Item -Path $key -Value "URL:FazzlKit automatic updates"
+        New-ItemProperty -Path $key -Name 'URL Protocol' -Value '' -PropertyType String -Force | Out-Null
+        Set-Item -Path "$key\shell\open\command" -Value ('"{0}\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{1}\update.ps1" -AppRoot "{2}" -SetAutomatic {3}' -f $env:SystemRoot, $InstallDir, $AppRoot.TrimEnd('\'), $mode)
+    }
     $action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\conhost.exe" `
         -Argument "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$InstallDir\install.ps1`" -Quiet"
     $updateAction = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\conhost.exe" `

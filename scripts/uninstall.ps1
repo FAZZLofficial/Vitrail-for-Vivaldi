@@ -15,6 +15,10 @@ if (-not $NoTask) {
     Unregister-ScheduledTask -TaskName "VivaldiKit Repatch" -Confirm:$false -ErrorAction SilentlyContinue
     $protocol = 'HKCU:\Software\Classes\fazzlkit-update'
     if (Test-Path -LiteralPath $protocol) { Remove-Item -LiteralPath $protocol -Recurse -Force }
+    foreach ($mode in 'enable', 'disable') {
+        $key = "HKCU:\Software\Classes\fazzlkit-auto-$mode"
+        if (Test-Path -LiteralPath $key) { Remove-Item -LiteralPath $key -Recurse -Force }
+    }
 }
 
 foreach ($version in Get-ChildItem $AppRoot -Directory) {

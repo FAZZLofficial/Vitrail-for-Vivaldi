@@ -70,7 +70,7 @@ Ein neuer Eintrag **FazzlKit** in Vivaldis Einstellungen, mit einem Reiter je Be
 
 Eine geplante Aufgabe (`VivaldiKit Repatch`) hängt den Mod nach Vivaldi-Updates wieder ein.
 
-FazzlKit prüft beim Vivaldi-Start die öffentlichen GitHub-Releases und meldet eine neue Version. Unter **FazzlKit → Über** kannst du auch manuell suchen. Die geplante Aufgabe installiert geprüfte Releases bei der Anmeldung oder bei ihrer stündlichen Prüfung automatisch. Starte Vivaldi danach neu. Zum Abschalten der automatischen Installation erstelle eine leere Datei namens `no-update` in `%USERPROFILE%\VivaldiKit`. Solange das Repo privat ist, lade die ZIP mit einem berechtigten GitHub-Konto und führe `install.cmd` manuell aus.
+FazzlKit prüft beim Vivaldi-Start die öffentlichen GitHub-Releases und meldet eine neue Version. Unter **FazzlKit → Über** kannst du manuell suchen und die automatische Installation steuern. Die geplante Aufgabe installiert geprüfte Releases bei der Anmeldung oder bei ihrer stündlichen Prüfung. Starte Vivaldi danach neu. Solange das Repo privat ist, lade die ZIP mit einem berechtigten GitHub-Konto und führe `install.cmd` manuell aus.
 
 ## Bedienen
 

@@ -70,7 +70,7 @@ A new **FazzlKit** entry in Vivaldi's settings, with a tab per area and a live p
 
 A scheduled task (`VivaldiKit Repatch`) puts the mod back in after Vivaldi updates itself.
 
-FazzlKit checks public GitHub releases when Vivaldi starts and shows a notice when a newer version is available. You can also check under **FazzlKit → About**. The scheduled task installs verified releases automatically at logon or during its hourly check. Restart Vivaldi to load the update. To turn off automatic installation, create an empty file named `no-update` in `%USERPROFILE%\VivaldiKit`. While the repository is private, use a GitHub account with access to download the ZIP and run `install.cmd` manually.
+FazzlKit checks public GitHub releases when Vivaldi starts and shows a notice when a newer version is available. Under **FazzlKit → About**, you can check manually and control automatic installation. The scheduled task installs verified releases at logon or during its hourly check. Restart Vivaldi to load the update. While the repository is private, use a GitHub account with access to download the ZIP and run `install.cmd` manually.
 
 ## Use
 

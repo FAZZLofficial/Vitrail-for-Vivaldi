@@ -39,6 +39,40 @@
     const box = document.createElement("div");
     box.className = "vk-update-box";
     fill(box);
+    const automatic = document.createElement("div");
+    automatic.className = "vk-auto-update";
+    const label = document.createElement("label");
+    label.className = "vk-field";
+    const title = document.createElement("span");
+    title.className = "vk-label";
+    title.textContent = VK.t("Install updates automatically");
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.className = "vk-switch";
+    toggle.disabled = true;
+    label.append(title, toggle);
+    automatic.append(label);
+    box.after(automatic);
+    const refresh = async () => {
+      try {
+        const response = await fetch("vivaldikit/auto-update.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("Missing update setting");
+        toggle.checked = (await response.json()).enabled;
+        toggle.disabled = false;
+      } catch { toggle.disabled = true; }
+    };
+    toggle.onchange = () => {
+      const desired = toggle.checked;
+      toggle.disabled = true;
+      const link = document.createElement("a");
+      link.href = `fazzlkit-auto-${desired ? "enable" : "disable"}:set`;
+      link.click();
+      setTimeout(refresh, 1500);
+    };
+    setTimeout(() => {
+      box.after(automatic);
+      void refresh();
+    }, 0);
     return box;
   }
 

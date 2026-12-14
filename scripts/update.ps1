@@ -3,7 +3,8 @@ param(
     [string]$AppRoot = "$env:LOCALAPPDATA\Vivaldi\Application",
     [string]$InstallDir = $PSScriptRoot,
     [switch]$Interactive,
-    [switch]$Automatic
+    [switch]$Automatic,
+    [ValidateSet('enable','disable')] [string]$SetAutomatic
 )
 $ErrorActionPreference = 'Stop'
 $repo = 'FAZZLofficial/FazzlKit-for-Vivaldi'
@@ -30,6 +31,18 @@ function Show-Result($english, $german) {
 }
 
 try {
+    if ($SetAutomatic) {
+        $marker = Join-Path $InstallDir 'no-update'
+        if ($SetAutomatic -eq 'disable') { New-Item -ItemType File -Path $marker -Force | Out-Null }
+        elseif (Test-Path -LiteralPath $marker) { Remove-Item -LiteralPath $marker -Force }
+        foreach ($versionDir in Get-ChildItem -LiteralPath $AppRoot -Directory) {
+            $folder = Join-Path $versionDir.FullName 'resources\vivaldi\vivaldikit'
+            if (Test-Path -LiteralPath $folder) {
+                [IO.File]::WriteAllText((Join-Path $folder 'auto-update.json'), ('{"enabled":' + ($SetAutomatic -eq 'enable').ToString().ToLowerInvariant() + '}'))
+            }
+        }
+        return
+    }
     if ($Automatic -and (Test-Path -LiteralPath (Join-Path $InstallDir 'no-update'))) { return }
     if ($Interactive) { Add-Type -AssemblyName System.Windows.Forms }
     try { $locked = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
