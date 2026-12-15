@@ -108,6 +108,52 @@ function Test-RootWritable([string]$root) {
     return $true
 }
 
+
+# For the all-users setup (runs as SYSTEM): a folder is only trusted when neither it, nor any parent, nor the files
+# that get written are reparse points (links), and nobody but SYSTEM, administrators and the installer can write there.
+function Test-PathTrusted([string]$path) {
+    $safeOwners = @('S-1-5-18', 'S-1-5-32-544', 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464')
+    $unsafeWriters = @('S-1-1-0', 'S-1-5-11', 'S-1-5-32-545')   # Everyone, Authenticated Users, Users
+    # the folder itself: any write. Its parents: only what could swap the folder out (delete, rename, change rights).
+    $writeRights = [Security.AccessControl.FileSystemRights]'WriteData, AppendData, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
+    $swapRights = [Security.AccessControl.FileSystemRights]'Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
+    $item = $path
+    $isTarget = $true
+    while ($item) {
+        if (Test-Path -LiteralPath $item) {
+            $info = Get-Item -LiteralPath $item -Force
+            if ($info.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+            $acl = Get-Acl -LiteralPath $item
+            $owner = $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
+            if ($safeOwners -notcontains $owner) { return $false }
+            foreach ($rule in $acl.Access) {
+                if ($rule.AccessControlType -ne 'Allow') { continue }
+                if ($rule.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly) { continue }   # applies only to what is inside, which carries its own entry
+                try { $sid = $rule.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value } catch { continue }
+                $rights = if ($isTarget) { $writeRights } else { $swapRights }
+                if (($unsafeWriters -contains $sid) -and ($rule.FileSystemRights -band $rights)) { return $false }
+            }
+        }
+        $isTarget = $false
+        $parent = Split-Path -Parent $item
+        if ($parent -eq $item) { break }
+        $item = $parent
+    }
+    return $true
+}
+
+function Test-RootTrusted([string]$root) {
+    if (-not (Test-PathTrusted $root)) { return $false }
+    foreach ($version in Get-VivaldiVersions $root) {
+        $ui = Join-Path $version.FullName 'resources\vivaldi'
+        foreach ($target in @($ui, "$ui\window.html", "$ui\main.html", "$ui\window.html.vk-orig", "$ui\main.html.vk-orig", "$ui\vivaldikit")) {
+            if ((Test-Path -LiteralPath $target) -and ((Get-Item -LiteralPath $target -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { return $false }
+        }
+        if (-not (Test-PathTrusted $ui)) { return $false }
+    }
+    return $true
+}
+
 function Test-Administrator {
     ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }

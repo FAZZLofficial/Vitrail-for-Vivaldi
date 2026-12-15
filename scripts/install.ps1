@@ -40,7 +40,7 @@ if ($Machine) {
     if (-not (Test-Path -LiteralPath $saved)) { return }
     foreach ($path in (Read-PathList $saved)) {
         $root = Resolve-VivaldiRoot $path
-        if ($root) { [void](Install-IntoRoot $root $mod (Join-Path $PSScriptRoot 'theme.json') $false $true) }
+        if ($root -and (Test-RootTrusted $root)) { [void](Install-IntoRoot $root $mod (Join-Path $PSScriptRoot 'theme.json') $false $true) }
     }
     return
 }
@@ -59,6 +59,12 @@ if ($MachineSetup) {
     $known = @()
     $known = Read-PathList "$machine\roots.json"
     $roots = @($known + @($AppRoot | ForEach-Object { Resolve-VivaldiRoot $_ }) | Where-Object { $_ } | Sort-Object -Unique)
+    # system rights only for folders that normal users cannot change (and that contain no links)
+    $roots = @($roots | Where-Object {
+        $ok = Test-RootTrusted $_
+        if (-not $ok) { Write-Warning "Skipped, normal users could change this folder: $_" }
+        $ok
+    })
     [IO.File]::WriteAllText("$machine\roots.json", (ConvertTo-Json -InputObject @($roots) -Compress), $utf8)
     foreach ($root in $roots) {
         $count = Install-IntoRoot $root "$machine\mod" "$machine\theme.json" $false $Quiet.IsPresent

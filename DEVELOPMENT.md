@@ -162,7 +162,7 @@ entries, `App Paths`, default-browser entries) → usual folders (user profile, 
 Vivaldi in Program Files is not writable for a normal user. The installer asks once (Windows prompt), then
 `-MachineSetup` runs elevated: it copies the mod and scripts to `%ProgramData%\Vitrail` (read-only for normal users),
 hooks the folders listed there and registers the task `Vitrail Repatch (all users)` (system account, at start-up and
-hourly, `install.ps1 -Machine`). That task only reads files from the protected folder, and there is no unattended
+hourly, `install.ps1 -Machine`). The all-users setup only accepts folders that neither contain links (reparse points) nor can be changed by normal users (checked for the folder and its parents, again on every task run). That task only reads files from the protected folder, and there is no unattended
 update for it. Hourly runs without administrator rights skip such folders with no output. Not testable without a real
 prompt: the elevation itself and a real Program Files install; the rest was run with fake folders and a write-protected one.
 
