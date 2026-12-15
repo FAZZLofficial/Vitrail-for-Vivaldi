@@ -109,47 +109,82 @@ function Test-RootWritable([string]$root) {
 }
 
 
-# For the all-users setup (runs as SYSTEM): a folder is only trusted when neither it, nor any parent, nor the files
-# that get written are reparse points (links), and nobody but SYSTEM, administrators and the installer can write there.
-function Test-PathTrusted([string]$path) {
-    $safeOwners = @('S-1-5-18', 'S-1-5-32-544', 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464')
-    $unsafeWriters = @('S-1-1-0', 'S-1-5-11', 'S-1-5-32-545')   # Everyone, Authenticated Users, Users
-    # the folder itself: any write. Its parents: only what could swap the folder out (delete, rename, change rights).
-    $writeRights = [Security.AccessControl.FileSystemRights]'WriteData, AppendData, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
-    $swapRights = [Security.AccessControl.FileSystemRights]'Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
+# For the all-users setup (runs as SYSTEM): a path is only trusted when it is not a link and only SYSTEM, administrators
+# and the Windows installer may change it. Allow-list: any other account with a write, delete or rights-changing entry
+# makes it untrusted (entries that apply only to what is inside count too). Unreadable or unknown entries count as untrusted.
+$script:VkAdminSids = @('S-1-5-18', 'S-1-5-32-544', 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464')
+
+function Get-LinkFreeItem([string]$path) {
+    # does not follow links; $null if it does not exist or cannot be read
+    try {
+        $info = New-Object IO.FileInfo($path)
+        if ($info.Exists) { return $info }
+        $dir = New-Object IO.DirectoryInfo($path)
+        if ($dir.Exists) { return $dir }
+    } catch { }
+    return $null
+}
+
+function Test-PathTrusted([string]$path, [bool]$isTarget = $true) {
+    $generic = 0x50000000   # GENERIC_WRITE and GENERIC_ALL, as stored in entries that only apply to what is inside
+    $write = [int][Security.AccessControl.FileSystemRights]'WriteData, AppendData, WriteExtendedAttributes, WriteAttributes, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
+    $swap = [int][Security.AccessControl.FileSystemRights]'Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
     $item = $path
-    $isTarget = $true
     while ($item) {
-        if (Test-Path -LiteralPath $item) {
-            $info = Get-Item -LiteralPath $item -Force
+        $info = Get-LinkFreeItem $item
+        if (-not $info) { if ($item -eq $path -and $isTarget) { return $false } }
+        else {
             if ($info.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
-            $acl = Get-Acl -LiteralPath $item
-            $owner = $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
-            if ($safeOwners -notcontains $owner) { return $false }
+            try { $acl = Get-Acl -LiteralPath $info.FullName } catch { return $false }
+            try { $owner = $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value } catch { return $false }
+            if ($script:VkAdminSids -notcontains $owner) { return $false }
+            $mask = if ($item -eq $path -and $isTarget) { $write -bor $generic } else { $swap -bor $generic }
             foreach ($rule in $acl.Access) {
                 if ($rule.AccessControlType -ne 'Allow') { continue }
-                if ($rule.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly) { continue }   # applies only to what is inside, which carries its own entry
-                try { $sid = $rule.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value } catch { continue }
-                $rights = if ($isTarget) { $writeRights } else { $swapRights }
-                if (($unsafeWriters -contains $sid) -and ($rule.FileSystemRights -band $rights)) { return $false }
+                try { $sid = $rule.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value } catch { $sid = [string]$rule.IdentityReference }   # unknown names (app packages) are not administrators: only their rights are checked
+                if ($script:VkAdminSids -contains $sid) { continue }
+                # on a parent folder, entries for what is inside it do not touch the folder itself (our folder has its own entries, checked above)
+                $inheritOnly = [bool]($rule.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly)
+                if ($inheritOnly -and -not ($item -eq $path -and $isTarget)) { continue }
+                # CREATOR OWNER only hands rights to whoever creates something, which the other entries already rule out
+                if ($sid -eq 'S-1-3-0' -and ($rule.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly)) { continue }
+                if (([int]$rule.FileSystemRights -band $mask) -ne 0) { return $false }
             }
         }
-        $isTarget = $false
         $parent = Split-Path -Parent $item
-        if ($parent -eq $item) { break }
+        if (-not $parent -or $parent -eq $item) { break }
         $item = $parent
     }
     return $true
+}
+
+function Test-FileLinkFree([string]$file) {
+    # a second name for the same file would let a write land somewhere else
+    $names = @(& "$env:SystemRoot\System32\fsutil.exe" hardlink list $file 2>$null | Where-Object { $_ })
+    return ($names.Count -le 1)
 }
 
 function Test-RootTrusted([string]$root) {
     if (-not (Test-PathTrusted $root)) { return $false }
     foreach ($version in Get-VivaldiVersions $root) {
         $ui = Join-Path $version.FullName 'resources\vivaldi'
-        foreach ($target in @($ui, "$ui\window.html", "$ui\main.html", "$ui\window.html.vk-orig", "$ui\main.html.vk-orig", "$ui\vivaldikit")) {
-            if ((Test-Path -LiteralPath $target) -and ((Get-Item -LiteralPath $target -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { return $false }
-        }
         if (-not (Test-PathTrusted $ui)) { return $false }
+        foreach ($name in 'window.html', 'main.html', 'window.html.vk-orig', 'main.html.vk-orig') {
+            $file = Join-Path $ui $name
+            $info = Get-LinkFreeItem $file
+            if ($info) {
+                if (-not (Test-PathTrusted $file) -or -not (Test-FileLinkFree $file)) { return $false }
+            }
+        }
+        $own = Join-Path $ui 'vivaldikit'
+        if (Get-LinkFreeItem $own) {
+            if (-not (Test-PathTrusted $own)) { return $false }
+            foreach ($entry in Get-ChildItem -LiteralPath $own -Force -Recurse) {
+                if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+                if (-not (Test-PathTrusted $entry.FullName)) { return $false }
+                if (-not $entry.PSIsContainer -and -not (Test-FileLinkFree $entry.FullName)) { return $false }
+            }
+        }
     }
     return $true
 }
