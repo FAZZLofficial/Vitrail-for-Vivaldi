@@ -76,6 +76,8 @@ Uma nova entrada **Vitrail** nas configurações do Vivaldi, com uma aba para ca
 
 Uma tarefa agendada (`VivaldiKit Repatch`) recoloca o mod depois que o Vivaldi se atualiza.
 
+O instalador encontra o Vivaldi sozinho. Se ele estiver em outro lugar (outra unidade, versão portátil), arraste a pasta dele para `install.cmd` ou execute `install.cmd "D:\Vivaldi"`. Se o Vivaldi estiver instalado para todos os usuários, o Windows pede uma vez permissão de administrador.
+
 Quando o Vivaldi inicia, o Vitrail consulta as versões publicadas no GitHub e avisa se houver uma nova. Em **Vitrail → Sobre** você pode verificar manualmente e controlar a instalação automática. A tarefa agendada instala as versões verificadas ao entrar no Windows ou na verificação de hora em hora. Reinicie o Vivaldi para carregar a atualização.
 
 ## Uso
@@ -93,6 +95,7 @@ Ativar o tema também desliga o agendamento de temas claro e escuro do Vivaldi; 
 ## Bom saber
 
 - Testado com o Vivaldi 8.3.4191.57 no Windows 11. Uma atualização grande do Vivaldi pode quebrar algum recurso.
+- Por enquanto só Windows. Linux está previsto; macOS não é compatível.
 - O mod altera dois arquivos na pasta do Vivaldi (`window.html`, `main.html`); os originais ficam ao lado como `*.vk-orig`.
 - Internamente, as pastas, os arquivos e a tarefa ainda se chamam `vivaldikit`.
 - As imagens mostram um perfil de demonstração com atalhos e arquivos inventados.

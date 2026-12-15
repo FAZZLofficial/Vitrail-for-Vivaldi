@@ -26,6 +26,7 @@ Built for Vivaldi 8.3.4191.57 on Windows 11.
 | `mod/icon.png` | the Vitrail icon on the settings page |
 | `docs/` | banner and screenshots of the READMEs (demo profile, no third-party logos) |
 | `scripts/install.ps1` / `uninstall.ps1` | hook into `window.html` or remove the hook |
+| `scripts/vitrail-roots.ps1` | finds Vivaldi folders, hooks and unhooks them, administrator helpers (used by the three scripts) |
 | `scripts/update.ps1` | download, verify and install a newer Vitrail release on Windows |
 | `scripts/test-instance.ps1` | separate Vivaldi with a test profile and debug port 9333 |
 | `scripts/cdp.mjs` | test helper: `list`, `eval file.js`, `shot image.png`, `click x,y`, `move x,y`, `log` |
@@ -74,7 +75,7 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
 1. Raise the version in `mod/core.js` and in the header of `mod/vivaldikit.css`, extend `CHANGELOG.md` and `README.md`.
 2. Commit, set the tag `vX.Y.Z`, push `main` and the tag.
 3. Build the package and attach it to the GitHub release:
-   `git archive --format=zip --prefix=Vitrail-X.Y.Z/ -o Vitrail-X.Y.Z.zip vX.Y.Z mod scripts/install.ps1 scripts/uninstall.ps1 scripts/update.ps1 install.cmd uninstall.cmd README.md README.de.md CHANGELOG.md DEVELOPMENT.md LICENSE docs`
+   `git archive --format=zip --prefix=Vitrail-X.Y.Z/ -o Vitrail-X.Y.Z.zip vX.Y.Z mod scripts/install.ps1 scripts/uninstall.ps1 scripts/update.ps1 scripts/vitrail-roots.ps1 install.cmd uninstall.cmd README.md README.de.md README.es.md README.fr.md README.it.md README.pt-BR.md CHANGELOG.md DEVELOPMENT.md LICENSE docs`
 4. Verify that the uploaded asset is named exactly `Vitrail-X.Y.Z.zip` and GitHub reports its SHA-256 digest. The updater uses that asset on the latest stable release.
 
 ## 4. Dependencies on Vivaldi (what an update can break)
@@ -150,6 +151,28 @@ installing with `-ActivateTheme` while the normal Vivaldi is in use: both share 
 - "Copy image": `clipboard.write` is called at once with a promise, because the window must have the focus at
   that moment. The file is fetched and drawn to a PNG; if the site refuses, it is cut out of a screenshot of the
   page (display size). Test it by replacing `navigator.clipboard.write`, not with the real clipboard.
+
+## Installer: finding Vivaldi
+
+Order: folders given on the command line (`install.cmd "D:\Vivaldi"`; folder, `Application`, version folder or
+`vivaldi.exe` all work) → `roots.json` in the install folder (remembered from earlier runs) → registry (uninstall
+entries, `App Paths`, default-browser entries) → usual folders (user profile, Program Files) → a running Vivaldi
+(portable copies). `-List` only prints what was found, `-Only` uses just the given and remembered folders.
+
+Vivaldi in Program Files is not writable for a normal user. The installer asks once (Windows prompt), then
+`-MachineSetup` runs elevated: it copies the mod and scripts to `%ProgramData%\Vitrail` (read-only for normal users),
+hooks the folders listed there and registers the task `Vitrail Repatch (all users)` (system account, at start-up and
+hourly, `install.ps1 -Machine`). That task only reads files from the protected folder, and there is no unattended
+update for it. Hourly runs without administrator rights skip such folders with no output. Not testable without a real
+prompt: the elevation itself and a real Program Files install; the rest was run with fake folders and a write-protected one.
+
+## Planned
+
+- **Linux**: Vivaldi sits in `/opt/vivaldi` (root only), so the hook needs `sudo` and has to be redone after each
+  package update (package manager hook or a systemd path unit). Flatpak and Snap installs are read-only and probably
+  out. The settings export/import uses Windows dialogs, the updater is PowerShell, and the window buttons assume the
+  Windows/macOS layout; all three need Linux counterparts. Can be tried under WSL first.
+- **macOS**: not planned. The Vivaldi app is code-signed, changing it breaks the signature and the updater.
 
 ## Known limitations
 

@@ -76,6 +76,8 @@ Una nuova voce **Vitrail** nelle impostazioni di Vivaldi, con una scheda per ogn
 
 Un’attività pianificata (`VivaldiKit Repatch`) reinserisce il mod dopo gli aggiornamenti di Vivaldi.
 
+Il programma di installazione trova Vivaldi da solo. Se è altrove (un altro disco, versione portatile), trascina la sua cartella su `install.cmd` oppure esegui `install.cmd "D:\Vivaldi"`. Se Vivaldi è installato per tutti gli utenti, Windows chiede una volta i diritti di amministratore.
+
 All’avvio di Vivaldi, Vitrail controlla le versioni pubblicate su GitHub e avvisa se ce n’è una nuova. In **Vitrail → Informazioni** puoi controllare manualmente e gestire l’installazione automatica. L’attività pianificata installa le versioni verificate all’accesso o durante il controllo orario. Riavvia Vivaldi per caricare l’aggiornamento.
 
 ## Uso
@@ -93,6 +95,7 @@ L’attivazione del tema disattiva anche la pianificazione dei temi chiaro e scu
 ## Da sapere
 
 - Testato con Vivaldi 8.3.4191.57 su Windows 11. Un aggiornamento importante di Vivaldi può compromettere singole funzioni.
+- Per ora solo Windows. Linux è in programma; macOS non è supportato.
 - Il mod modifica due file nella cartella di Vivaldi (`window.html`, `main.html`); gli originali restano accanto come `*.vk-orig`.
 - Internamente cartelle, file e attività si chiamano ancora `vivaldikit`.
 - Le immagini mostrano un profilo dimostrativo con scorciatoie e file inventati.

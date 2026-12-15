@@ -1,12 +1,13 @@
 # Downloads and installs a newer, verified release. The URL handler supplies no user arguments.
 param(
-    [string]$AppRoot = "$env:LOCALAPPDATA\Vivaldi\Application",
+    [string[]]$AppRoot,
     [string]$InstallDir = $PSScriptRoot,
     [switch]$Interactive,
     [switch]$Automatic,
     [ValidateSet('enable','disable')] [string]$SetAutomatic
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'vitrail-roots.ps1')
 $repo = 'FAZZLofficial/Vitrail-for-Vivaldi'
 $versionPattern = '\d{1,9}\.\d{1,9}\.\d{1,9}'
 $de = (Get-UICulture).TwoLetterISOLanguageName -eq 'de'
@@ -35,10 +36,14 @@ try {
         $marker = Join-Path $InstallDir 'no-update'
         if ($SetAutomatic -eq 'disable') { New-Item -ItemType File -Path $marker -Force | Out-Null }
         elseif (Test-Path -LiteralPath $marker) { Remove-Item -LiteralPath $marker -Force }
-        foreach ($versionDir in Get-ChildItem -LiteralPath $AppRoot -Directory) {
-            $folder = Join-Path $versionDir.FullName 'resources\vivaldi\vivaldikit'
-            if (Test-Path -LiteralPath $folder) {
-                [IO.File]::WriteAllText((Join-Path $folder 'auto-update.json'), ('{"enabled":' + ($SetAutomatic -eq 'enable').ToString().ToLowerInvariant() + '}'))
+        foreach ($found in @(Find-VivaldiRoots @($AppRoot | Where-Object { $_ }) $InstallDir)) {
+            foreach ($versionDir in Get-VivaldiVersions $found.Path) {
+                $folder = Join-Path $versionDir.FullName 'resources\vivaldi\vivaldikit'
+                try {
+                    if (Test-Path -LiteralPath $folder) {
+                        [IO.File]::WriteAllText((Join-Path $folder 'auto-update.json'), ('{"enabled":' + ($SetAutomatic -eq 'enable').ToString().ToLowerInvariant() + '}'))
+                    }
+                } catch { }   # Vivaldi for all users: needs administrator rights, left as it is
             }
         }
         return
@@ -83,12 +88,18 @@ try {
     $package = Join-Path $work "Vitrail-$version"
     if ((Read-Version (Join-Path $package 'mod\core.js')) -ne $version) { throw 'Package version does not match the release.' }
 
-    $targets = @('mod', 'install.ps1', 'uninstall.ps1', 'update.ps1') | ForEach-Object { Join-Path $InstallDir $_ }
-    $interfaces = @(Get-ChildItem -LiteralPath $AppRoot -Directory | ForEach-Object {
-        $ui = Join-Path $_.FullName 'resources\vivaldi'
-        if (Test-Path -LiteralPath (Join-Path $ui 'window.html')) { $ui }
-    })
-    if (-not $interfaces) { throw 'No Vivaldi installation found.' }
+    $targets = @('mod', 'install.ps1', 'uninstall.ps1', 'update.ps1', 'vitrail-roots.ps1') | ForEach-Object { Join-Path $InstallDir $_ }
+    # Vivaldi for you alone is updated here; Vivaldi for all users needs administrator rights (asked below)
+    $own = @(); $shared = @()
+    foreach ($found in @(Find-VivaldiRoots @($AppRoot | Where-Object { $_ }) $InstallDir)) {
+        $isShared = -not (Test-RootWritable $found.Path)
+        foreach ($place in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramW6432) | Where-Object { $_ }) {
+            if ($found.Path.StartsWith($place.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { $isShared = $true }
+        }
+        if ($isShared) { $shared += $found.Path } else { $own += $found.Path }
+    }
+    $interfaces = @($own | ForEach-Object { Get-VivaldiVersions $_ } | ForEach-Object { Join-Path $_.FullName 'resources\vivaldi' })
+    if (-not $interfaces -and -not $shared) { throw 'No Vivaldi installation found.' }
     foreach ($ui in $interfaces) {
         $targets += @('vivaldikit', 'window.html', 'window.html.vk-orig', 'main.html', 'main.html.vk-orig') |
             ForEach-Object { Join-Path $ui $_ }
@@ -104,7 +115,7 @@ try {
     }
 
     try {
-        & (Join-Path $package 'scripts\install.ps1') -AppRoot $AppRoot -InstallDir $InstallDir -NoTask -Quiet
+        & (Join-Path $package 'scripts\install.ps1') -AppRoot $own -InstallDir $InstallDir -NoTask -Quiet
         if ((Read-Version (Join-Path $InstallDir 'mod\core.js')) -ne $version) { throw 'Install did not update Vitrail.' }
         foreach ($ui in $interfaces) {
             $window = [IO.File]::ReadAllText((Join-Path $ui 'window.html'))
@@ -121,6 +132,10 @@ try {
             } catch { $recover = $true; Write-Warning "Could not restore $target. Backup: $work" }
         }
         throw $installError
+    }
+    if ($shared -and $Interactive) {
+        $code = Invoke-Elevated (Join-Path $InstallDir 'install.ps1') (@('-MachineSetup', '-InstallDir', $InstallDir) + $shared)
+        if ($code -ne 0) { throw "Vivaldi for all users could not be updated (administrator step, code $code)." }
     }
     Show-Result "Vitrail $version was installed. Restart Vivaldi to use it." "Vitrail $version wurde installiert. Starte Vivaldi neu, um das Update zu nutzen."
 } catch {

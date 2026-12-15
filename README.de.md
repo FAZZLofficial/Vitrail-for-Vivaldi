@@ -76,6 +76,8 @@ Ein neuer Eintrag **Vitrail** in Vivaldis Einstellungen, mit einem Reiter je Ber
 
 Eine geplante Aufgabe (`VivaldiKit Repatch`) hängt den Mod nach Vivaldi-Updates wieder ein.
 
+Der Installer findet Vivaldi selbst. Liegt es woanders (anderes Laufwerk, portabel), ziehe den Ordner auf `install.cmd` oder starte `install.cmd "D:\Vivaldi"`. Ist Vivaldi für alle Benutzer installiert, fragt Windows einmal nach Administratorrechten.
+
 Vitrail prüft beim Vivaldi-Start die öffentlichen GitHub-Releases und meldet eine neue Version. Unter **Vitrail → Über** kannst du manuell suchen und die automatische Installation steuern. Die geplante Aufgabe installiert geprüfte Releases bei der Anmeldung oder bei ihrer stündlichen Prüfung. Starte Vivaldi danach neu.
 
 ## Bedienen
@@ -94,6 +96,7 @@ jederzeit unter Einstellungen → Themes. Beim Entfernen des Mods bleibt das The
 ## Gut zu wissen
 
 - Getestet mit Vivaldi 8.3.4191.57 unter Windows 11. Ein größeres Vivaldi-Update kann einzelne Funktionen brechen.
+- Vorerst nur Windows. Linux ist geplant, macOS wird nicht unterstützt.
 - Der Mod ändert zwei Dateien im Programmordner (`window.html`, `main.html`); die Originale liegen als
   `*.vk-orig` daneben.
 - Intern heißen Ordner, Dateien und die Aufgabe noch `vivaldikit`.

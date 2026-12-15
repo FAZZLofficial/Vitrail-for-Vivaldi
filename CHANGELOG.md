@@ -5,6 +5,9 @@
 - New languages: French, Spanish, Italian and Portuguese (Brazil), also for the README.
 - Start page: your name below the greeting, and a 12 or 24 hour clock.
 - README links to fazzl.dev, the docs, the imprint and the privacy notice.
+- Installer: finds Vivaldi by itself (registry, usual folders, a running Vivaldi, folders from earlier installs). Another place can be given: `install.cmd "D:\Vivaldi"`, or drop the folder onto `install.cmd`. Several Vivaldi installations are patched in one run.
+- Vivaldi installed for all users (Program Files): one administrator prompt, then a protected copy and a system task keep it in place. `uninstall.cmd` removes it again.
+- New helper `scripts/vitrail-roots.ps1`, shared by installer, uninstaller and updater.
 - Fixed: in the settings window, "GitHub repository", "License" and "Release notes" seemed to do nothing on the first click; the tab opened inside the settings window.
 
 ## 1.4.0 (2026-12-14)

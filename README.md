@@ -76,6 +76,8 @@ A new **Vitrail** entry in Vivaldi's settings, with a tab per area and a live pr
 
 A scheduled task (`VivaldiKit Repatch`) puts the mod back in after Vivaldi updates itself.
 
+The installer finds Vivaldi on its own. If yours is somewhere else (another drive, portable), drop its folder onto `install.cmd` or run `install.cmd "D:\Vivaldi"`. If Vivaldi is installed for all users, Windows asks once for administrator rights.
+
 Vitrail checks public GitHub releases when Vivaldi starts and shows a notice when a newer version is available. Under **Vitrail → About**, you can check manually and control automatic installation. The scheduled task installs verified releases at logon or during its hourly check. Restart Vivaldi to load the update.
 
 ## Use
@@ -94,6 +96,7 @@ time. Removing the mod leaves the theme in your list.
 ## Good to know
 
 - Tested with Vivaldi 8.3.4191.57 on Windows 11. A larger Vivaldi update can break single features.
+- Windows only for now. Linux is planned; macOS is not supported.
 - The mod changes two files in Vivaldi's program folder (`window.html`, `main.html`); the originals are kept
   next to them as `*.vk-orig`.
 - Internally, folders, files and the task are still called `vivaldikit`.
