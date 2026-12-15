@@ -132,7 +132,7 @@ function Test-PathTrusted([string]$path, [bool]$isTarget = $true) {
     $item = $path
     while ($item) {
         $info = Get-LinkFreeItem $item
-        if (-not $info) { if ($item -eq $path -and $isTarget) { return $false } }
+        if (-not $info) { return $false }   # the path and all its parents must exist and be readable
         else {
             if ($info.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
             try { $acl = Get-Acl -LiteralPath $info.FullName } catch { return $false }
@@ -161,7 +161,8 @@ function Test-PathTrusted([string]$path, [bool]$isTarget = $true) {
 function Test-FileLinkFree([string]$file) {
     # a second name for the same file would let a write land somewhere else
     $names = @(& "$env:SystemRoot\System32\fsutil.exe" hardlink list $file 2>$null | Where-Object { $_ })
-    return ($names.Count -le 1)
+    if ($LASTEXITCODE -ne 0) { return $false }   # cannot tell: not trusted
+    return ($names.Count -eq 1)
 }
 
 function Test-RootTrusted([string]$root) {
