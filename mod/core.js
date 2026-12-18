@@ -2,7 +2,7 @@
 (() => {
   if (window.VK) return;
 
-  const NAME = "Vitrail", VERSION = "1.4.1", AUTHOR = "FAZZL";
+  const NAME = "Vitrail", VERSION = "1.5.0", AUTHOR = "FAZZL";
   const KEY = "vivaldikit";
   const defaults = {
     enabled: true,
@@ -12,7 +12,7 @@
     motion: { enabled: true, hover: true, pills: true, address: true, menus: true, panels: true, lift: true, glass: true, pagemenu: true, loading: true, pageopen: true, panelglass: true, menutint: "dark", scrollbars: true, railglass: true, marker: true, settingslook: true },
     downloads: { button: true, popup: true },
     updates: { onStart: true },
-    start: { center: true, logo: true, clock: true, date: true, greeting: false, name: "", seconds: false, hours: "24", calm: true },
+    start: { glass: true, center: true, logo: true, clock: true, date: true, greeting: false, name: "", seconds: false, hours: "24", calm: true },
   };
 
   // Order of the three buttons in Vivaldi's DOM: minimize, maximize, close.
@@ -119,7 +119,7 @@
           btnanim: b.animate && VK.animations(),
           anim: VK.animations(),
           hover: m.hover, pills: m.pills, address: m.address, menus: m.menus, panels: m.panels, lift: m.lift, glass: m.glass, loading: m.loading && VK.animations(),
-          "start-center": st.center, "start-calm": st.calm, panelglass: m.panelglass,
+          "start-glass": st.glass, "start-center": st.center, "start-calm": st.calm, panelglass: m.panelglass,
           scrollbars: m.scrollbars, railglass: m.railglass, marker: m.marker, settingslook: m.settingslook,
           menutint: m.menutint !== "theme" && m.menutint,
         };

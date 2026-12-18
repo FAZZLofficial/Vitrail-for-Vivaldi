@@ -1,4 +1,4 @@
-# Vitrail for Vivaldi: development notes (1.4.1)
+# Vitrail for Vivaldi: development notes (1.5.0)
 
 The displayed name is "Vitrail". Folders, the storage key, the task "VivaldiKit Repatch" and file names are
 still `vivaldikit`. Name and version are at the top of `mod/core.js`.
@@ -165,6 +165,12 @@ hooks the folders listed there and registers the task `Vitrail Repatch (all user
 hourly, `install.ps1 -Machine`). The all-users setup only accepts folders where nobody but SYSTEM, administrators and the Windows installer can write (allow-list, checked for the folder, the files that get written and the parents' delete/rename rights), with no links and no second names for the files, again on every task run. That task only reads files from the protected folder, and there is no unattended
 update for it. Hourly runs without administrator rights skip such folders with no output. Not testable without a real
 prompt: the elevation itself and a real Program Files install; the rest was run with fake folders and a write-protected one.
+
+## Interface traps
+
+- The toolbar spacer receives an inline flex basis. Keep its easing aligned with the panel width. The native panel group clips the contents during opening. Animating opacity on this group also changes the glass.
+- Filtered settings use mark elements. Individual matches can use search-current. Keep focus in the search field and adjust only the settings scroll container.
+- Start page glass follows start.glass. Preserve transparent and solid widget choices. Use the existing icon backing for shortcuts to keep the grid and drag targets intact.
 
 ## Planned
 

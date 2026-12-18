@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.5.0 (2026-12-18)
+
+### Start page
+- Optional glass look for the search field, shortcuts and widgets, with its own switch under Vitrail → Start page
+- Clock and greeting scale with the window
+- Shortcut icons lift in place on hover and press
+
+### Motion
+- Search suggestions unfold from the address field with a soft pop and a frosted background, and reverse smoothly when you keep typing
+- The download ring and the download bars fill continuously
+- Calmer tab, button, marker and hover animations; frosted tab previews
+- The toolbar moves together with the side panel
+
+### Fixes
+- A closing side panel no longer turns dark while sliding out
+- Settings search scrolls off-screen matches into view
+
 ## 1.4.1 (2026-12-14)
 
 - New languages: French, Spanish, Italian and Portuguese (Brazil), also for the README.

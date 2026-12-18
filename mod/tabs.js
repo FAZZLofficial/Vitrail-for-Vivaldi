@@ -16,24 +16,24 @@
     return node.classList.contains("tab-position") ? [node] : [...node.querySelectorAll(".tab-position:not(.vk-ghost)")];
   });
 
-  const spring = `linear(${Array.from({ length: 48 }, (_, i) => (1 - Math.exp(-6.5 * i / 47) * Math.cos(10.5 * i / 47)).toFixed(4)).join(",")},1)`;
+  const spring = `linear(${Array.from({ length: 48 }, (_, i) => (1 - Math.exp(-7.5 * i / 47) * Math.cos(9.5 * i / 47)).toFixed(4)).join(",")},1)`;
   const smooth = "cubic-bezier(.16,1,.3,1)";
-  const overshoot = "cubic-bezier(.34,1.56,.64,1)";
+  const overshoot = "cubic-bezier(.3,1.28,.6,1)";
 
   // per style: where an opening tab comes from, its pivot, and how it moves
   const styles = (vertical) => ({
-    spring: { off: vertical ? "translateX(-40px) scale(.7)" : "translateY(26px) scale(.6)", origin: "center bottom", easing: spring, length: 2.6 },
+    spring: { off: vertical ? "translateX(-24px) scale(.84)" : "translateY(16px) scale(.82)", origin: "center bottom", easing: spring, length: 2.1 },
     grow: { off: vertical ? "scale(.9,.2)" : "scale(.2,.75)", origin: vertical ? "center top" : "left center", easing: smooth, length: 1.8 },
-    pop: { off: "scale(.35)", origin: "center", easing: overshoot, length: 1.7 },
+    pop: { off: "scale(.68)", origin: "center", easing: overshoot, length: 1.7 },
     slide: { off: vertical ? "translateX(-100%)" : "translateY(115%)", origin: "center", easing: smooth, length: 1.8 },
     fade: { off: "none", origin: "center", easing: "ease-in-out", length: 1.6 },
   });
 
   // per style: where a closing tab goes, while the neighbours push it out of its slot (see squeeze)
   const exits = (vertical) => ({
-    spring: { to: vertical ? "translateX(-70%) scale(.6)" : "translateY(95%) scale(.6) rotate(5deg)", origin: "center" },
+    spring: { to: vertical ? "translateX(-48%) scale(.78)" : "translateY(65%) scale(.78)", origin: "center" },
     grow: { to: vertical ? "scale(1,0)" : "scale(0,.8)", origin: vertical ? "center top" : "left center" },
-    pop: { to: "scale(1.3)", origin: "center" },
+    pop: { to: "scale(1.12)", origin: "center" },
     slide: { to: vertical ? "translateX(-105%)" : "translateY(115%)", origin: "center" },
     fade: { to: "none", origin: "center" },
   });

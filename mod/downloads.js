@@ -133,7 +133,7 @@
     for (const box of document.querySelectorAll("[data-vk-dl]")) {
       box.toggleAttribute("data-vk-busy", active.length > 0);
       box.toggleAttribute("data-vk-done", done && !active.length);
-      box.style.setProperty("--vk-done", `${Math.round(total * 100)}%`);
+      box.style.setProperty("--vk-done", `${(total * 100).toFixed(2)}%`);
     }
   }
 

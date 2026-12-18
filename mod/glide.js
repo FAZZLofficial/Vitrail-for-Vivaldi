@@ -47,31 +47,16 @@
 
   const soft = () => VK.animations() && VK.settings.motion.panels;
 
-  // 0 → 1 with a small overshoot that settles
-  const spring = (t) => {
-    const damping = .66, speed = 11, swing = speed * Math.sqrt(1 - damping * damping);
-    return 1 - Math.exp(-damping * speed * t) * (Math.cos(swing * t) + damping * speed / swing * Math.sin(swing * t));
-  };
-  // a panel `shift` pixels towards the side bar; what would lie over the bar is cut off
-  const at = (shift, left, opacity) => ({
-    translate: `${left ? -shift : shift}px 0px`,
-    clipPath: left ? `inset(0 -40px 0 ${Math.max(shift, -40)}px round 14px)` : `inset(0 ${Math.max(shift, -40)}px 0 -40px round 14px)`,
-    opacity,
-  });
-  function arrive(group, left) {
-    // Vivaldi is still widening the panel now, so go by the width it had last
-    const way = Math.min((rect?.width ?? 360) * .5, 180);
-    const frames = Array.from({ length: 31 }, (_, i) => at(way * (1 - spring(i / 30)), left, Math.min(1, i / 7)));
-    frames[30] = at(0, left, 1);
-    group.animate(frames, { duration: 520 }).finished.then(remember, () => {});
-  }
-
-  // the first visible rows follow each other in
-  function stagger() {
-    const rows = document.querySelectorAll("#panels-container .panel-group .panel :is(.tree-row, .DownloadItem)");
-    [...rows].slice(0, 14).forEach((row, i) => row.animate(
-      [{ opacity: 0, translate: "-10px 0px" }, { opacity: 1, translate: "0px 0px" }],
-      { duration: 340, delay: 60 + i * 20, easing: "cubic-bezier(.34,1.5,.64,1)", fill: "backwards" }));
+  // The native panel group already clips its contents as it widens.
+  // Fade only rows so the glass samples the same backdrop throughout.
+  function revealRows(panel) {
+    if (!soft() || !panel.isConnected) return;
+    const rows = panel.querySelectorAll(".tree-row, .DownloadItem");
+    const offset = panel.closest("#panels-container.right") ? "4px 0" : "-4px 0";
+    for (const [index, row] of [...rows].slice(0, 8).entries()) {
+      row.animate([{ opacity: .8, translate: offset }, { opacity: 1, translate: "0 0" }],
+        { duration: 150, delay: index * 10, easing: "ease-out", fill: "backwards" });
+    }
   }
 
   // Vivaldi pins the panel to its final width so that nothing rewraps while the bar widens. With the wider
@@ -149,9 +134,17 @@
     const base = container.getBoundingClientRect();
     Object.assign(ghost.style, { left: `${rect.left - base.left}px`, top: `${rect.top - base.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
     const left = !container.classList.contains("right");
+    if (!left) {
+      ghost.style.left = "auto";
+      ghost.style.right = `${base.right - rect.right}px`;
+    }
     // straight back behind the bar, its edge keeping pace with the page (same time and curve as the width in CSS)
-    ghost.animate([at(0, left, 1), at(rect.width, left, .2)], { duration: 300, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" })
-      .finished.finally(() => ghost.remove());
+    const edge = left ? "0 100% 0 0" : "0 0 0 100%";
+    // Clip the glass surface itself: a clip on the wrapper would cut its blur off from what is behind, and the
+    // panel would turn dark while leaving.
+    copy.animate([{ clipPath: "inset(0 round 12px)" }, { clipPath: `inset(${edge} round 12px)` }],
+      { duration: 280, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" })
+      .finished.then(() => ghost.remove(), () => ghost.remove());
     setTimeout(() => ghost.remove(), 500); // hidden windows pause animations
   }
 
@@ -170,8 +163,8 @@
     const name = expanded ? panel.className : null;
     if (soft() && open && !expanded && (gone[0] || shownPanel?.querySelector("webview"))) leave(gone[0] || shownPanel);
     if (soft() && expanded && name !== shown) {
-      if (!open && !container.hasAttribute("data-vk-bar")) arrive(panel.closest(".panel-group") ?? panel, !container.classList.contains("right"));
-      requestAnimationFrame(() => requestAnimationFrame(VK.guard("stagger", stagger)));
+      container.querySelectorAll(".vk-panel-ghost").forEach(ghost => ghost.remove());
+      requestAnimationFrame(VK.guard("panel rows", () => revealRows(panel)));
       clearInterval(snapshotTimer);
       snapshotView = null;
       webSnapshot = null;

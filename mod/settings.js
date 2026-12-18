@@ -164,6 +164,7 @@
           field("Your name", el("input", { type: "text", maxLength: 40, spellcheck: false, autocomplete: "off", "data-vk-key": "start.name" }),
             "Shown below the greeting. Needs “Greeting” switched on; leave empty for none.")),
         card("Layout",
+          check("Glass start page", "start.glass"),
           check("Everything centred", "start.center"),
           check("Calm", "start.calm", "Hides the “+ Bookmark” and “+ Widget” buttons (right-click a tile to add a shortcut); the gear shows up when the pointer comes near.")),
       ]],
@@ -272,6 +273,59 @@
     return item;
   }
 
+  // Vivaldi can either filter the page with <mark> or navigate individual hits.
+  // Wait for the new layout and move only the settings pane, once per result.
+  function bindSearch(view) {
+    let timer;
+    let previous;
+    const cancel = () => clearTimeout(timer);
+    const reveal = () => {
+      const field = view.querySelector(".settings-search");
+      const content = view.querySelector(".settings-content");
+      if (!VK.settings.enabled || active || !field?.value.trim() || !content?.isConnected) return;
+      const hit = content.querySelector(".search-current") ||
+        content.querySelector("mark, .search-matched");
+      if (!hit || !hit.getClientRects().length || hit === previous) return;
+      previous = hit;
+      const area = content.getBoundingClientRect();
+      const bounds = hit.getBoundingClientRect();
+      if (bounds.top < area.top + 12 || bounds.bottom > area.bottom - 12) {
+        content.scrollTop += bounds.top - area.top - Math.min(80, area.height / 4);
+      }
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(reveal, 100);
+    };
+    view.addEventListener("input", event => {
+      if (!event.target.matches(".settings-search")) return;
+      active = false;
+      mount();
+      previous = null;
+      cancel();
+      results.disconnect();
+      if (event.target.value.trim() && VK.settings.enabled) {
+        results.observe(view.querySelector(".settings-content"), {
+          childList: true, subtree: true, attributes: true, attributeFilter: ["class"]
+        });
+        schedule();
+      }
+    }, true);
+    view.addEventListener("wheel", cancel, { passive: true });
+    view.addEventListener("pointerdown", cancel, true);
+    const results = new MutationObserver(records => {
+      if (!view.querySelector(".settings-search")?.value || !VK.settings.enabled) return;
+      for (const record of records) {
+        if (record.target.matches?.(".search-current") ||
+            [...record.addedNodes].some(node => node.matches?.("mark, .search-current") ||
+              node.querySelector?.("mark, .search-current"))) {
+          schedule();
+          return;
+        }
+      }
+    });
+  }
+
   function mount() {
     const view = document.querySelector(".vivaldi-settings");
     if (!view) { active = false; return; }
@@ -285,9 +339,7 @@
       view.addEventListener("click", (event) => {
         if (event.target.closest(".settings-navigation .tree-item:not(.vk-nav)")) { active = false; mount(); }
       }, true);
-      view.addEventListener("input", (event) => {
-        if (event.target.matches(".settings-search")) { active = false; mount(); }
-      }, true);
+      bindSearch(view);
     }
 
     let panel = content.querySelector(":scope > .vk-panel");
