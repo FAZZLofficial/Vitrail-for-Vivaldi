@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.1 (2026-12-18)
+
+- Fixed: "Install update" and the switch "Install updates automatically" did nothing. Vivaldi now asks and then hands them to Windows.
+- Fixed: the update notice was black text without a background. It is now a glass card, shown in browser windows only.
+- The update questions from Windows stay in front of the browser.
+- Vivaldi's questions and messages (site permissions, page messages, dialogs) use the same glass as the other popups.
+- Coming from 1.5.0 or older, click-to-update does not work yet: the hourly check installs 1.5.1, or run `install.cmd` once.
+
 ## 1.5.0 (2026-12-18)
 
 ### Start page

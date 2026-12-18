@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.5.0-8b5cf6" alt="Version 1.5.0">
+  <img src="https://img.shields.io/badge/version-1.5.1-8b5cf6" alt="Version 1.5.1">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2f6bff" alt="Windows">
   <img src="https://img.shields.io/badge/Vivaldi-8.3-ef3939" alt="Vivaldi 8.3">
   <img src="https://img.shields.io/badge/language-EN%20%7C%20DE%20%7C%20FR%20%7C%20ES%20%7C%20IT%20%7C%20PT-14b8a6" alt="Six languages">

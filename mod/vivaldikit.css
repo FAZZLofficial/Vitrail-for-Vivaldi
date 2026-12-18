@@ -1,4 +1,4 @@
-/* Vitrail for Vivaldi 1.5.0 by FAZZL. Everything hangs on data-vk-* attributes of <html>; without them nothing changes.
+/* Vitrail for Vivaldi 1.5.1 by FAZZL. Everything hangs on data-vk-* attributes of <html>; without them nothing changes.
    Colours come from Vivaldi's theme variables. #browser#browser outranks Vivaldi's own rules. */
 
 /* ---------------- window buttons */
@@ -233,6 +233,23 @@ html[data-vk-railglass] #browser#browser :is(.button-popup:not(.download-popout)
   border: 1px solid color-mix(in srgb, var(--colorFg) 14%, transparent);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), 0 18px 50px rgb(0 0 0 / .4), 0 2px 8px rgb(0 0 0 / .25); }
 html[data-vk-railglass] #browser#browser .button-popup:not(.download-popout) > div { background-color: transparent; }
+/* Questions and messages: the address field popups and Vivaldi's dialogs get the same glass, without opaque bands. */
+html[data-vk-railglass] #browser#browser .button-popup .addressfield-popup :is(header, footer, [class*="footer"]) { background-color: transparent; }
+html[data-vk-railglass] #browser#browser #modal-bg:not(.startpage-drawer, .calendar-dialog) .modal-wrapper {
+  border-radius: 16px;
+  background-color: color-mix(in srgb, var(--colorBg) 68%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorFg) 14%, transparent), inset 0 1px 0 rgb(255 255 255 / .09),
+    0 18px 50px rgb(0 0 0 / .4), 0 2px 8px rgb(0 0 0 / .25);
+}
+html[data-vk-railglass] #browser#browser #modal-bg.dialog-javascript { margin-top: 8px; }
+html[data-vk-railglass] #browser#browser #modal-bg:not(.startpage-drawer, .calendar-dialog) .modal-wrapper .dialog-footer {
+  background-color: transparent; border-top: 1px solid color-mix(in srgb, var(--colorFg) 10%, transparent);
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  html[data-vk-railglass] #browser#browser #modal-bg:not(.startpage-drawer, .calendar-dialog) .modal-wrapper { background-color: var(--colorBgLight); backdrop-filter: none; }
+}
 html[data-vk-railglass] #browser#browser .toolbar-mainbar .UrlBar-AddressField:not(:focus-within) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorFg) 10%, transparent), inset 0 1px 0 rgb(255 255 255 / .07); }
 
 /* inside the side panel, one style for field, sorting and rows */
@@ -775,17 +792,22 @@ dialog.vk-overlay::backdrop { background: rgb(0 0 0 / .45); }
 dialog.vk-overlay .vk-close { display: block; margin: 12px 20px 0 auto; }
 html[data-vk-anim] dialog.vk-overlay[open] { animation: vk-pop .2s cubic-bezier(.2,.9,.3,1.2); }
 
-.vk-update-toast {
-  position: fixed; z-index: 9999; inset: auto 16px 36px auto;
-  max-width: calc(100vw - 32px); padding: 14px; border: 1px solid var(--colorBorder);
-  border-radius: var(--radius, 10px); color: var(--colorFg); background: var(--colorBg);
-  box-shadow: 0 12px 32px rgb(0 0 0 / .28);
+#browser .vk-update-toast {
+  position: fixed; z-index: 9999; inset: auto 16px 44px auto; box-sizing: border-box; max-width: calc(100vw - 32px);
+  padding: 14px 16px; border-radius: 14px; color: var(--colorFg); background: color-mix(in srgb, var(--colorBg) 88%, transparent);
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorFg) 14%, transparent), 0 14px 40px rgb(0 0 0 / .35);
 }
-.vk-update-toast p, .vk-update-box p { margin: 0 0 9px; }
+html[data-vk-anim] #browser .vk-update-toast { animation: vk-pop .2s cubic-bezier(.22,1,.36,1); }
+#browser .vk-update-toast p { margin: 0 0 11px; font-weight: 600; }
+.vk-update-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.vk-update-box p { margin: 0 0 9px; }
 .vk-update-box p:empty { display: none; }
-:is(.vk-update-toast, .vk-update-box) :is(button, a) {
-  display: inline-block; margin: 0 6px 4px 0; padding: 5px 9px;
-  border: 1px solid var(--colorBorder); border-radius: 6px;
-  background: var(--colorBgLight); color: inherit; text-decoration: none; cursor: pointer;
+#browser :is(.vk-update-toast, .vk-update-box) button {
+  display: inline-flex; align-items: center; height: 30px; margin: 0; padding: 0 12px; border: 0; border-radius: 9px;
+  background: color-mix(in srgb, var(--colorFg) 11%, transparent); color: var(--colorFg); font: inherit; cursor: pointer;
 }
-:is(.vk-update-toast, .vk-update-box) a { background: var(--colorHighlightBg); color: var(--colorHighlightFg); }
+#browser .vk-update-box button { margin: 0 6px 4px 0; }
+#browser :is(.vk-update-toast, .vk-update-box) button:hover:not(:disabled) { background: color-mix(in srgb, var(--colorFg) 18%, transparent); }
+#browser :is(.vk-update-toast, .vk-update-box) button.vk-primary { background: var(--colorHighlightBg); color: var(--colorHighlightFg); }
+#browser :is(.vk-update-toast, .vk-update-box) button.vk-primary:hover { filter: brightness(1.1); }

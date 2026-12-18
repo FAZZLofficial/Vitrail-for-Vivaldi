@@ -24,10 +24,16 @@ function Read-Version($path) {
     [version]$Matches[1]
 }
 
+# A box of a hidden process can open behind the browser; an owner that is always on top keeps it in sight.
+function Show-Box($message, $buttons = 'OK', $icon = 'None') {
+    $owner = New-Object Windows.Forms.Form -Property @{ TopMost = $true }
+    try { [Windows.Forms.MessageBox]::Show($owner, $message, 'Vitrail', $buttons, $icon, 'Button2') } finally { $owner.Dispose() }
+}
+
 function Show-Result($english, $german) {
     if ($Interactive) {
         $message = if ($de) { $german } else { $english }
-        [void][Windows.Forms.MessageBox]::Show($message, 'Vitrail')
+        [void](Show-Box $message)
     } else { Write-Output $english }
 }
 
@@ -73,7 +79,7 @@ try {
     $asset = $assets[0]
     if ($Interactive) {
         $prompt = if ($de) { "Vitrail $version herunterladen und installieren?" } else { "Download and install Vitrail $version?" }
-        $answer = [Windows.Forms.MessageBox]::Show($prompt, 'Vitrail', 'YesNo', 'Question', 'Button2')
+        $answer = Show-Box $prompt 'YesNo' 'Question'
         if ($answer -ne 'Yes') { return }
     }
 

@@ -18,10 +18,21 @@
     return node;
   }
 
+  // Vivaldi's own window swallows links to other programs. Sent to a tab, Vivaldi asks first and then lets
+  // Windows open it; the page in that tab stays as it is.
+  async function launch(url) {
+    let [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab) { // the settings window has no tabs: bring the browser window forward so the question is seen
+      [tab] = await chrome.tabs.query({ active: true });
+      if (tab) await chrome.windows.update(tab.windowId, { focused: true });
+    }
+    if (tab) await chrome.tabs.update(tab.id, { url });
+    else await chrome.tabs.create({ url });
+  }
+
   function actions() {
-    const install = document.createElement("a");
-    install.href = "vitrail-update:install";
-    install.textContent = VK.t("Install update");
+    const install = button("Install update", () => void launch("vitrail-update:install"));
+    install.classList.add("vk-primary");
     const notes = button("Release notes", () => VK.openUrl(`${releases}/tag/v${available}`));
     return [install, notes];
   }
@@ -51,7 +62,10 @@
     toggle.className = "vk-switch";
     toggle.disabled = true;
     label.append(title, toggle);
-    automatic.append(label);
+    const hint = document.createElement("p");
+    hint.className = "vk-hint";
+    hint.textContent = VK.t("Looks every hour and when you sign in to Windows. Vivaldi asks once before the switch changes.");
+    automatic.append(label, hint);
     box.after(automatic);
     const refresh = async () => {
       try {
@@ -59,15 +73,21 @@
         if (!response.ok) throw new Error("Missing update setting");
         toggle.checked = (await response.json()).enabled;
         toggle.disabled = false;
+        return toggle.checked;
       } catch { toggle.disabled = true; }
     };
     toggle.onchange = () => {
       const desired = toggle.checked;
       toggle.disabled = true;
-      const link = document.createElement("a");
-      link.href = `vitrail-auto-${desired ? "enable" : "disable"}:set`;
-      link.click();
-      setTimeout(refresh, 1500);
+      void launch(`vitrail-auto-${desired ? "enable" : "disable"}:set`);
+      // the file changes once the question is answered; after half a minute show what is really set
+      let tries = 0;
+      const wait = async () => {
+        const now = await (await fetch("vivaldikit/auto-update.json", { cache: "no-store" })).json().catch(() => null);
+        if (now?.enabled === desired || ++tries > 30 || !toggle.isConnected) return void refresh();
+        setTimeout(wait, 1000);
+      };
+      setTimeout(wait, 1000);
     };
     setTimeout(() => {
       box.after(automatic);
@@ -89,19 +109,24 @@
     document.querySelectorAll(".vk-update-box").forEach(fill);
     toast?.remove();
     toast = null;
-    if (!available || available === dismissed || !VK.settings.enabled || !VK.settings.updates.onStart || !document.querySelector("#browser")) return;
+    const browser = document.querySelector("#browser");
+    // the settings window has its own box for this; one card per browser window is enough
+    if (!available || available === dismissed || !VK.settings.enabled || !VK.settings.updates.onStart || !browser?.querySelector("#webview-container")) return;
     toast = document.createElement("aside");
     toast.className = "vk-update-toast";
     toast.setAttribute("aria-label", VK.t("Vitrail updates"));
     const label = document.createElement("p");
     label.role = "status";
     label.textContent = message();
-    toast.append(label, ...actions(), button("Later", () => {
+    const row = document.createElement("div");
+    row.className = "vk-update-actions";
+    row.append(...actions(), button("Later", () => {
       dismissed = available;
       void chrome.storage.local.set({ [dismissedKey]: dismissed });
       render();
     }));
-    document.body.append(toast);
+    toast.append(label, row);
+    browser.append(toast); // inside #browser, where the theme's colours are defined
   }
 
   async function check(manual) {

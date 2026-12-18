@@ -2,7 +2,7 @@
 (() => {
   if (window.VK) return;
 
-  const NAME = "Vitrail", VERSION = "1.5.0", AUTHOR = "FAZZL";
+  const NAME = "Vitrail", VERSION = "1.5.1", AUTHOR = "FAZZL";
   const KEY = "vivaldikit";
   const defaults = {
     enabled: true,
